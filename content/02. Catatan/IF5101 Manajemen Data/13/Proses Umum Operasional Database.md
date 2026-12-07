@@ -20,7 +20,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Storage and Operations (Pages 31-37)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 6
-
+>
 > > ### Archiving dan Purging
 > >
 > > **Archiving** memindahkan data dari media yang langsung terakses ke media berkinerja lebih rendah dan lebih murah (disk murah, tape, jukebox CD/DVD) untuk data yang tidak aktif dibutuhkan.

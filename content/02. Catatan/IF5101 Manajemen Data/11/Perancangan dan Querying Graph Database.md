@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Graph Databases (Pages 37-52)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 13
-
+>
 > > ### Kapan Cocok
 > >
 > > Graph database cocok untuk domain yang mudah dinyatakan sebagai **entitas dan relasi**, dari protein sampai planet. Query khasnya: mengidentifikasi relasi dua entitas, properti bersama edge dari suatu node, agregat properti edge, dan agregat properti node.

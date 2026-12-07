@@ -20,7 +20,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Graph Databases (Pages 25-36)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 12
-
+>
 > > ### Properti untuk Analisis
 > >
 > > - **Isomorphism**: dua graph isomorfik bila tiap vertex dan edge graph pertama memiliki padanan di graph kedua. Berguna untuk **mendeteksi pola**.

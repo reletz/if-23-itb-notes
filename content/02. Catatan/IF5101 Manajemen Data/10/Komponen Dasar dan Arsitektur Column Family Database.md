@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Column Family Databases (Pages 22-34)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 9-10
-
+>
 > > ### Empat Komponen Dasar
 > >
 > > ```mermaid

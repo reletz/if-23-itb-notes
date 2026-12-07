@@ -20,7 +20,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Integration and Interoperability (Pages 23-30)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 8
-
+>
 > > ### Latency
 > >
 > > **Latency** adalah selisih waktu antara data dihasilkan di sumber dan **tersedia dipakai** di target. Urutan dari tertinggi ke terendah:

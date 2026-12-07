@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Choosing A Database For Your Application (Pages 16-22)
 > > - Pavlo, A. & Aslett, M. — *What's Really New with NewSQL?*, SIGMOD Record 45(2), 2016
-
+>
 > > ### Dipakai Bersama
 > >
 > > Relasional dan NoSQL **komplementer**. Relasional punya banyak fitur pelindung integritas yang mengurangi anomali, dengan **overhead operasional**. Bila kinerja lebih penting daripada konsistensi segera atau ACID, NoSQL bisa lebih baik. Memilih database berarti **memilih alat yang tepat**: makin beragam pekerjaan, makin beragam perkakas.

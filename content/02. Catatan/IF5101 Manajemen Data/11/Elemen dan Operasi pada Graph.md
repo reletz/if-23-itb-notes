@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Graph Databases (Pages 14-24)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 12
-
+>
 > > ### Vertex dan Edge
 > >
 > > **Vertex** merepresentasikan entitas dengan **identifier unik**, analog dengan row key atau primary key. Ia dapat mewakili apa pun yang berelasi dengan entitas lain dan memiliki **properti**, misalnya Person (nama, alamat, tanggal lahir) atau City (populasi, koordinat, nama).

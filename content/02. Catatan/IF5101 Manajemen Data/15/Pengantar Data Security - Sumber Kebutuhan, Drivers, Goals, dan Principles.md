@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Security (Pages 1-11)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 7
-
+>
 > > ### Definisi
 > >
 > > **Data security** meliputi perencanaan, pengembangan, dan pelaksanaan kebijakan serta prosedur keamanan untuk memberi **authentication, authorization, access, dan auditing** yang tepat atas aset data dan informasi. Tujuan praktiknya melindungi aset informasi selaras dengan regulasi **privasi dan kerahasiaan**, perjanjian kontrak, dan kebutuhan bisnis.

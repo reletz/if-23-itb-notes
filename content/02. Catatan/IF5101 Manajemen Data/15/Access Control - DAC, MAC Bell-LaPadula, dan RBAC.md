@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Security (Pages 24-34)
 > > - Elmasri & Navathe — *Fundamentals of Database Systems*, 6th Edition, Chapter 24
-
+>
 > > ### Dua Mekanisme
 > >
 > > DBMS umumnya punya subsistem keamanan dan otorisasi. **Discretionary** memberi privilege ke pengguna untuk mengakses file, record, atau field dalam mode tertentu. **Mandatory** menegakkan keamanan multilevel dengan mengklasifikasikan data dan pengguna.

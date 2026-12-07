@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Choosing A Database For Your Application (Pages 9-15)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 15
-
+>
 > > ### Faktor Pertimbangan
 > >
 > > Query menggerakkan desain model data, tetapi pahami juga: **volume baca dan tulis**, **toleransi data replika tidak konsisten**, **sifat relasi antar-entitas** dan pengaruhnya pada pola query, kebutuhan **availability dan disaster recovery**, kebutuhan **fleksibilitas model data**, serta kebutuhan **latency**.

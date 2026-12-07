@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Graph Databases (Pages 10-13)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 12
-
+>
 > > ### Query Lebih Cepat karena Tanpa Join
 > >
 > > Relasi mahasiswa dan mata kuliah pada database relasional membutuhkan tabel `Student`, `Course`, dan tabel penghubung. Untuk menjawab query, database harus melakukan **join**. Pada graph database, cukup **mengikuti edge** dari vertex ke vertex, operasi yang jauh lebih sederhana dan cepat.

@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Storage and Operations (Pages 1-13)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 6
-
+>
 > > ### Definisi
 > >
 > > **Data storage and operations** meliputi **perancangan, implementasi, dan dukungan** data tersimpan untuk memaksimalkan nilainya sepanjang siklus hidup. Ada dua sub-aktivitas:

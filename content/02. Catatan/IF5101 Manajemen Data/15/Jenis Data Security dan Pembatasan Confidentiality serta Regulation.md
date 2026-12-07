@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Security (Pages 36-43)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 7
-
+>
 > > ### Jenis Data Security
 > >
 > > | Jenis | Inti |

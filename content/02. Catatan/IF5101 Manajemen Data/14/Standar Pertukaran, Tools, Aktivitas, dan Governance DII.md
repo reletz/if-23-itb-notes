@@ -20,7 +20,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Integration and Interoperability (Pages 46-54)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 8
-
+>
 > > ### Data Exchange Standards
 > >
 > > Aturan formal tentang **struktur elemen data**. **Data exchange specification** adalah model bersama yang menyeragamkan format berbagi data, sehingga interoperabilitas lebih sederhana, biaya dukungan turun, dan data lebih dipahami.

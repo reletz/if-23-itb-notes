@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Column Family Databases (Pages 67-74)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 9-10
-
+>
 > > ### Kapan Dipakai
 > >
 > > Cocok untuk deployment berskala besar yang membutuhkan **kinerja tulis tinggi**, **banyak server**, atau **ketersediaan multi-data center**.

@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Security (Pages 44-56)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 7
-
+>
 > > ### System Security Risks
 > >
 > > Unsur yang dapat membahayakan jaringan atau database, memungkinkan karyawan sah menyalahgunakan informasi (sengaja atau tidak) dan memudahkan hacker jahat.

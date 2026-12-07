@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Graph Databases (Pages 53-61)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 14
-
+>
 > > ### Tips dan Jebakan
 > >
 > > - **Gunakan indeks.** Neo4j menyediakan `CREATE INDEX`; query processor Cypher otomatis memakainya untuk mempercepat operasi `WHERE` dan `IN`.

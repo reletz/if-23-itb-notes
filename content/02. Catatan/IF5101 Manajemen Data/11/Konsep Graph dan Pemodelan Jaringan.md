@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Graph Databases (Pages 1-9)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 12
-
+>
 > > ### Apa Itu Graph
 > >
 > > **Graph** adalah objek matematika yang terdiri atas **vertex** dan **edge**. Vertex merepresentasikan sesuatu: kota, protein, karyawan, rangkaian listrik, sambungan pipa air, organisme dalam ekosistem, atau stasiun kereta. Edge merepresentasikan **hubungan** antar-entitas: jalan antarkota, rekan kerja, interaksi protein, relasi predator-mangsa, atau rel antarstasiun. Kesamaan semua contoh itu adalah setiap benda **berhubungan** dengan benda lain.

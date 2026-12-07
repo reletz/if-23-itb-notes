@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Storage and Operations (Pages 38-47)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 6
-
+>
 > > ### Aktivitas
 > >
 > > ```mermaid

@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Integration and Interoperability (Pages 11-14, 21-22)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 8
-
+>
 > > ### ETL
 > >
 > > **Extract, Transform, Load** adalah langkah esensial memindahkan data antar aplikasi dan organisasi, dijalankan berkala (**batch**) atau **real-time** (event-driven).

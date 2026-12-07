@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Security (Pages 22-23)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 7
-
+>
 > > ### Enkripsi
 > >
 > > Menerjemahkan plaintext menjadi kode kompleks untuk **menyembunyikan** informasi, **memverifikasi keutuhan** transmisi, atau **memverifikasi identitas** pengirim.

@@ -138,5 +138,6 @@ _Back to_ [[index]]
 	- [[Penyebab Masalah Data Quality]]
 	- [[Siklus Peningkatan Data Quality dan Business Rules]]
 	- [[Tools, Techniques, Statistical Process Control, dan Root Cause Analysis]]
-- ## OOT
+- ## UAS + OOT
+	- [[UAS-Hub]]
 	- [[Tugas Kehadiran IF5101 - Summary IcoDSE]]

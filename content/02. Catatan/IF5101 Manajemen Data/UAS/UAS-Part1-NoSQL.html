@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IF5101 UAS — Part 1: Pemodelan NoSQL dari Soal Cerita</title>
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1d2330; --muted:#5d6678; --line:#e3e0d8;
+  --accent:#b4451f; --accent-soft:#f7e4dc; --code-bg:#161b26; --code-ink:#e6e9f0;
+  --kv:#b4451f; --doc:#1f6f55; --col:#2b5aa8; --gr:#7a3fa0;
+  --ok:#1f6f55; --warn:#a15c00;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12151c; --panel:#1a1f2a; --ink:#e7eaf1; --muted:#9aa3b5; --line:#2b3243;
+  --accent:#ef8a63; --accent-soft:#33241f; --code-bg:#0b0e14; --code-ink:#e6e9f0;
+  --kv:#ef8a63; --doc:#58c4a0; --col:#7fa8ee; --gr:#c39ae6; --ok:#58c4a0; --warn:#e6a94f;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Charter","Iowan Old Style","Georgia",serif}
+h1,h2,h3,h4,.ui,table,button,nav,summary{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre{font-family:ui-monospace,"JetBrains Mono","Fira Code",Consolas,monospace}
+.bar{position:sticky;top:0;z-index:20;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;
+  padding:.6rem 1rem;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font:14px system-ui,sans-serif}
+.bar a,.bar button{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);
+  padding:.3rem .7rem;border-radius:999px;cursor:pointer;font:inherit}
+.bar a:hover,.bar button:hover{border-color:var(--accent);color:var(--accent)}
+.bar .sp{flex:1}
+.bar .here{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:1020px;margin:0 auto;padding:1.5rem 1rem 6rem}
+h1{font-size:2rem;line-height:1.2;margin:.5rem 0 .3rem;letter-spacing:-.01em}
+h2{font-size:1.4rem;margin:2.6rem 0 .6rem;padding-top:.4rem;border-top:2px solid var(--ink)}
+h2 .n{color:var(--accent);margin-right:.5rem}
+h3{font-size:1.1rem;margin:1.6rem 0 .4rem}
+p{margin:.5rem 0}
+.lead{color:var(--muted);font-size:1.05rem;max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:1rem 0}
+.story{border-left:4px solid var(--accent);font-size:.97rem}
+.story p{margin:.6rem 0}
+.callout{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--panel));padding:.7rem 1rem;border-radius:0 10px 10px 0;margin:1rem 0;font-size:.95rem}
+.callout.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--panel))}
+.callout b.t{font-family:system-ui,sans-serif;text-transform:uppercase;font-size:.72rem;letter-spacing:.08em;display:block;margin-bottom:.15rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.8rem 0;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--ink) 6%,var(--panel));font-weight:650}
+.scroll{overflow-x:auto}
+code{font-size:.86em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);color:var(--code-ink);padding:.9rem 1rem;border-radius:10px;overflow-x:auto;font-size:.8rem;line-height:1.55;margin:.7rem 0;position:relative;tab-size:2}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:#7f8aa3} pre .k{color:#ffb07c} pre .s{color:#9fe0b8}
+.copy{position:absolute;top:.4rem;right:.4rem;font:11px system-ui;background:#2a3246;color:#cfd6e6;border:0;border-radius:6px;padding:.2rem .5rem;cursor:pointer;opacity:.0;transition:.15s}
+pre:hover .copy{opacity:1}
+/* tabs */
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;position:sticky;top:3.1rem;z-index:10;background:var(--bg);padding:.6rem 0;border-bottom:1px solid var(--line)}
+.tab{font:600 .9rem system-ui,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:.55rem .95rem;border-radius:10px;cursor:pointer;display:flex;gap:.5rem;align-items:center}
+.tab i{width:.7rem;height:.7rem;border-radius:50%;display:inline-block;background:var(--c)}
+.tab kbd{font:11px ui-monospace,monospace;opacity:.55;border:1px solid var(--line);border-radius:4px;padding:0 .3rem}
+.tab[aria-selected=true]{background:var(--c);color:#fff;border-color:var(--c)}
+.tab[aria-selected=true] i{background:#fff}
+.pane{display:none;animation:in .18s ease}
+.pane.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pane h3{border-left:5px solid var(--c);padding-left:.6rem}
+.tag{display:inline-block;font:600 .72rem system-ui,sans-serif;padding:.1rem .5rem;border-radius:999px;background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent);color:var(--c,var(--accent));margin-right:.25rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+ul,ol{padding-left:1.25rem;margin:.4rem 0}
+li{margin:.2rem 0}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding:.6rem .8rem .6rem 3rem;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:.5rem 0}
+.steps>li::before{content:counter(s);position:absolute;left:.8rem;top:.55rem;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--accent);color:#fff;font:700 .85rem system-ui;display:grid;place-items:center}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.2rem 1rem;margin:.6rem 0}
+summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+.map{font-size:.8rem}
+.map td:first-child{font-weight:600;white-space:nowrap}
+.pill-kv{--c:var(--kv)}.pill-doc{--c:var(--doc)}.pill-col{--c:var(--col)}.pill-gr{--c:var(--gr)}
+footer{margin-top:4rem;color:var(--muted);font:13px system-ui,sans-serif;border-top:1px solid var(--line);padding-top:1rem}
+noscript .pane{display:block}
+@media print{.bar,.tabs,.copy{display:none}.pane{display:block!important;break-inside:avoid-page}}
+</style>
+</head>
+<body>
+
+<div class="bar ui" id="top">
+  <button id="back" title="Kembali ke halaman sebelumnya (atau hub UAS)">← Kembali</button>
+  <a class="hub" href="UAS-Hub">Hub UAS</a>
+  <span class="sp"></span>
+  <a class="here" href="UAS-Part1-NoSQL.html">Part 1 · NoSQL</a>
+  <a href="UAS-Part2-Pilar.html">Part 2 · Pilar →</a>
+</div>
+
+<main>
+<p class="ui" style="margin:0;color:var(--muted);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase">IF5101 Manajemen Data · UAS</p>
+<h1>Part 1 — Dari soal cerita ke model NoSQL</h1>
+<p class="lead">Satu cerita, empat jawaban. Pilih paradigma di tab (atau tekan <code>1</code>–<code>4</code>) dan seluruh jawaban — struktur, sintaks, query, justifikasi — berganti. Soal UAS sebelumnya meminta <b>Key-Value</b> dan <b>Document</b> (sintaks MongoDB); Column-family dan Graph disertakan sebagai cadangan.</p>
+
+<div class="callout"><b class="t">Catatan</b>Cerita di bawah adalah <i>contoh gaya soal</i>, bukan soal UAS yang asli. Yang dilatih adalah <b>prosedurnya</b> (langkah 1–4), sehingga bisa dipakai ulang untuk cerita apa pun.</div>
+
+<h2><span class="n">0</span>Contoh cerita</h2>
+<details class="card story" open>
+<summary>Tampilkan / sembunyikan soal</summary>
+<p>Sebuah perusahaan memiliki sejumlah produk. Setiap produk diketahui id, nama, harga pokok, dan kategorinya. Ada dua kategori produk, yaitu: jasa dan barang. Setiap produk harus masuk salah satu dari kedua kategori tersebut. Setiap produk dari kategori jasa memiliki deskripsi dan skill apa saja yang dibutuhkan untuk jasa tersebut. Untuk setiap produk barang, diketahui nomor serinya (unik untuk tiap barang) dan tanggal release barang.</p>
+<p>Produk dapat dipesan/diorder. Setiap order memiliki nomor, tanggal pemesanan, dan nama pemesan. Setiap order dipecah menjadi satu atau lebih orderline. Setiap orderline memiliki nomor urut yang unik per order. Untuk setiap orderline, harus diketahui id produk yang dipesan (hanya satu produk per orderline), alamat pengiriman, dan jumlah dipesan.</p>
+<p>Suatu produk barang dapat dibuat dari satu atau lebih komponen. Untuk setiap komponen yang dibutuhkan suatu barang, jumlah komponen yang diperlukan harus dicatat. Suatu komponen mungkin dipakai oleh satu atau lebih barang. Setiap komponen memiliki id dan nama komponen.</p>
+<p>Suatu komponen disuplai oleh satu atau lebih vendor. Untuk setiap vendor, diketahui id, nama, alamat, dan nomor teleponnya. Suatu vendor bisa menyuplai lebih dari satu komponen. Suatu komponen yang disuplai oleh suatu vendor harus disimpan di satu atau lebih gudang. Setiap gudang dikenali secara unik melalui nama lokasi dan nomor urut gudang. Satu gudang bisa menyimpan satu atau lebih komponen dari berbagai vendor. Untuk setiap komponen yang disuplai oleh vendor tertentu dan disimpan di gudang tertentu, harus diketahui jumlah maksimum komponen yang boleh disimpan.</p>
+</details>
+
+<h2><span class="n">1</span>Langkah universal (berlaku untuk semua paradigma)</h2>
+<ol class="steps">
+  <li><b>Identifikasi entitas, atribut, dan key.</b> Pecah cerita per kalimat; setiap kata benda yang punya identitas atau atribut sendiri adalah kandidat entitas. Tandai atribut <i>multivalued</i> (skill), atribut milik relasi (jumlah, max_jumlah), <i>weak entity</i> (orderline), dan <i>generalization</i> (produk → jasa/barang).</li>
+  <li><b>Identifikasi relasi dan kardinalitas.</b> 1:N, M:N, relasi dengan atribut, dan relasi tingkat tinggi (komponen–vendor–gudang).</li>
+  <li><b>Tetapkan access pattern (query).</b> NoSQL didesain dari query, bukan dari normalisasi. Cerita tidak menyebut query, jadi <u>tulis asumsimu</u> secara eksplisit (lihat tabel Q1–Q5).</li>
+  <li><b>Petakan ke paradigma</b> (tab di bawah): struktur → contoh data (sintaks) → query → justifikasi dan batasan.</li>
+</ol>
+
+<h3>1a. Entitas dan atribut</h3>
+<div class="scroll"><table>
+<tr><th>Entitas</th><th>Atribut</th><th>Key</th><th>Catatan</th></tr>
+<tr><td><b>Produk</b></td><td>id, nama, harga_pokok, kategori</td><td>id</td><td>Generalization <b>total + disjoint</b>: setiap produk tepat satu dari jasa/barang</td></tr>
+<tr><td>↳ <b>Jasa</b></td><td>deskripsi, <i>skill</i> (multivalued)</td><td>id (warisan)</td><td>Atribut spesifik subtipe</td></tr>
+<tr><td>↳ <b>Barang</b></td><td>no_seri, tgl_release</td><td>id; <code>no_seri</code> unik</td><td>Candidate key tambahan</td></tr>
+<tr><td><b>Order</b></td><td>nomor, tanggal, nama_pemesan</td><td>nomor</td><td></td></tr>
+<tr><td><b>Orderline</b> <small>(weak)</small></td><td>no_urut, alamat_kirim, jumlah</td><td>(nomor order, no_urut)</td><td>Bergantung pada Order; 1 orderline → tepat 1 produk</td></tr>
+<tr><td><b>Komponen</b></td><td>id, nama</td><td>id</td><td></td></tr>
+<tr><td><b>Vendor</b></td><td>id, nama, alamat, telepon</td><td>id</td><td></td></tr>
+<tr><td><b>Gudang</b></td><td>nama_lokasi, no_urut</td><td>(nama_lokasi, no_urut)</td><td><b>Composite key</b>, tak ada atribut lain</td></tr>
+</table></div>
+
+<h3>1b. Relasi</h3>
+<div class="scroll"><table>
+<tr><th>Relasi</th><th>Pihak</th><th>Kardinalitas</th><th>Atribut relasi</th></tr>
+<tr><td>Memiliki (identifying)</td><td>Order — Orderline</td><td>1 : N (orderline partisipasi total)</td><td>—</td></tr>
+<tr><td>Memesan</td><td>Orderline — Produk</td><td>N : 1</td><td>—</td></tr>
+<tr><td>Terdiri dari</td><td>Barang — Komponen</td><td>M : N</td><td><b>jumlah</b> dibutuhkan</td></tr>
+<tr><td>Menyuplai</td><td>Vendor — Komponen</td><td>M : N</td><td>—</td></tr>
+<tr><td>Disimpan di</td><td>(Vendor, Komponen) — Gudang</td><td>M : N (<b>ternary / aggregation</b>)</td><td><b>max_jumlah</b></td></tr>
+</table></div>
+
+<h3>1c. Asumsi access pattern</h3>
+<div class="scroll"><table>
+<tr><th>#</th><th>Query</th><th>Frekuensi (asumsi)</th></tr>
+<tr><td>Q1</td><td>Tampilkan sebuah order beserta semua orderline-nya</td><td>Sangat sering</td></tr>
+<tr><td>Q2</td><td>Ambil detail produk (jasa maupun barang) dari id</td><td>Sangat sering</td></tr>
+<tr><td>Q3</td><td>Komponen apa saja (dan berapa) untuk barang X</td><td>Sering</td></tr>
+<tr><td>Q4</td><td>Vendor yang menyuplai komponen Y, beserta gudang dan max_jumlah</td><td>Sedang</td></tr>
+<tr><td>Q5</td><td>Komponen apa saja yang tersimpan di gudang (lokasi, no_urut) tertentu</td><td>Jarang</td></tr>
+</table></div>
+<div class="callout good"><b class="t">Tips ujian</b>Tulis asumsi query ini di lembar jawaban. Banyak keputusan (embed vs reference, satu tabel vs banyak tabel) hanya masuk akal bila query-nya disebut.</div>
+
+<h2><span class="n">2</span>Jawaban per paradigma</h2>
+<div class="tabs" role="tablist" aria-label="Paradigma NoSQL">
+  <button class="tab pill-kv" role="tab" data-t="kv"  aria-selected="true" style="--c:var(--kv)"><i></i>Key-Value <kbd>1</kbd></button>
+  <button class="tab pill-doc" role="tab" data-t="doc" aria-selected="false" style="--c:var(--doc)"><i></i>Document (MongoDB) <kbd>2</kbd></button>
+  <button class="tab pill-col" role="tab" data-t="col" aria-selected="false" style="--c:var(--col)"><i></i>Column-Family (Cassandra) <kbd>3</kbd></button>
+  <button class="tab pill-gr" role="tab" data-t="gr"  aria-selected="false" style="--c:var(--gr)"><i></i>Graph (Neo4j) <kbd>4</kbd></button>
+</div>
+
+<!-- ============ KEY VALUE ============ -->
+<section class="pane on" id="kv" style="--c:var(--kv)" role="tabpanel">
+<h3>Key-Value Database</h3>
+<p><span class="tag">Pola kunci</span> <code>entitas:identifier[:atribut]</code> · delimiter <code>:</code> · satu namespace <code>ShopNS</code> (data sedikit, satu aplikasi). Sintaks mengikuti slide: <code>Namespace['key'] = value</code>.</p>
+
+<details class="gloss" open><summary>Istilah Key-Value</summary>
+<div class="scroll"><table>
+<tr><th>Istilah</th><th>Arti</th></tr>
+<tr><td>Key</td><td>Referensi ke value, seperti alamat (bukan datanya). Konvensi <code>entitas:id:atribut</code>, mis. <code>cust:8983:fullName</code>. Jangan terlalu panjang (memori) atau terlalu pendek (konflik nama).</td></tr>
+<tr><td>Value</td><td>Byte apa saja: angka, string, BLOB, JSON, gambar. Database tidak memeriksa isinya.</td></tr>
+<tr><td>Namespace</td><td>Kumpulan pasangan key-value <b>tanpa key duplikat</b> (value boleh sama). Mencegah konflik key antar aplikasi, mis. <code>ShopNS</code>.</td></tr>
+<tr><td>Schemaless</td><td>Key dan tipe value tidak perlu didefinisikan dahulu; dua representasi data yang sama dapat berdampingan.</td></tr>
+<tr><td>Partition / partition key</td><td>Tiap server memegang subset data; partition key (umumnya hash dari key) menentukan servernya.</td></tr>
+<tr><td>Hashing vs range partitioning</td><td>Hashing: beban merata, urutan key hilang. Range: mendukung ambil rentang, rawan hotspot.</td></tr>
+<tr><td>Cluster</td><td>Kumpulan mesin yang berkoordinasi: master-slave (Redis) atau masterless (Riak).</td></tr>
+<tr><td>Ring</td><td>Topologi melingkar; data juga ditulis ke dua server tetangga sehingga bila satu gagal, tetangga mengambil alih.</td></tr>
+<tr><td>Replication</td><td>Beberapa salinan data. Makin banyak replika, makin aman tetapi performa bisa turun.</td></tr>
+<tr><td>TTL</td><td>Key kedaluwarsa otomatis, mis. kursi ditahan 5 menit.</td></tr>
+<tr><td>Aggregate / atomic aggregate</td><td>Satu tipe entitas dengan indikator tipe dan list atribut. Atomic: nilai yang harus berubah bersama ditulis dalam satu assignment.</td></tr>
+<tr><td>Enumerable keys</td><td>Key dari counter/tanggal (<code>ticketLog:20140617:10</code>) sehingga rentang dapat diambil dengan membangkitkan key.</td></tr>
+<tr><td>Inverted index</td><td>Pasangan key-value buatan sendiri untuk mencari lewat atribut lain, mis. <code>loc:springfield → {J38, A17}</code>.</td></tr>
+</table></div></details>
+
+<h4 class="ui">Keputusan desain</h4>
+<ul>
+  <li><b>Namespace:</b> satu, <code>ShopNS</code>. Tidak ada konflik nama antar aplikasi.</li>
+  <li><b>Generalization Produk</b> → pola <i>Aggregates</i>: satu tipe entitas <code>prod</code> + <b>indikator tipe</b> (<code>type</code>), atribut berbeda tiap subtipe. Q2 cukup <b>satu get</b>.</li>
+  <li><b>Atribut multivalued</b> (skill) → <i>list</i> di dalam value.</li>
+  <li><b>Weak entity Orderline</b> → disimpan sebagai <i>list of lists</i> di dalam value order (seperti <code>alrt</code> pada kasus TGTS). Q1 = satu get, dan <i>atomic aggregate</i>: order dan lines tertulis bersama.</li>
+  <li><b>M:N dengan atribut</b> (barang–komponen, jumlah) → list of lists <code>[id_komponen, jumlah]</code> pada key barang.</li>
+  <li><b>Lookup selain lewat key</b> (komponen → barang, no_seri unik, gudang → komponen) → <i>inverted index</i> buatan sendiri.</li>
+  <li><b>Relasi ternary</b> (komponen, vendor, gudang, max) → key gabungan <code>stock:komponen:vendor</code> berisi list <code>[lokasi, no_gudang, max]</code>.</li>
+</ul>
+
+<h4 class="ui">Peta key</h4>
+<div class="scroll"><table class="map">
+<tr><th>Key</th><th>Value</th><th>Melayani</th></tr>
+<tr><td>prod:{id}</td><td>aggregate produk (+ type)</td><td>Q2</td></tr>
+<tr><td>serial:{no_seri}</td><td>id barang (menegakkan unik)</td><td>constraint no_seri</td></tr>
+<tr><td>order:{nomor}</td><td>{tanggal, pemesan, lines:[[no_urut, id_produk, alamat, jumlah],…]}</td><td>Q1</td></tr>
+<tr><td>comp:{id}</td><td>{nama}</td><td>entitas komponen</td></tr>
+<tr><td>bom:{id_barang}</td><td>[[id_komponen, jumlah],…]</td><td>Q3</td></tr>
+<tr><td>usedby:{id_komponen}</td><td>{id_barang,…} (set)</td><td>komponen → barang</td></tr>
+<tr><td>vendor:{id}</td><td>{nama, alamat, telp}</td><td>entitas vendor</td></tr>
+<tr><td>wh:{lokasi}:{no_urut}</td><td>{lokasi, no_urut}</td><td>entitas gudang (composite key)</td></tr>
+<tr><td>suppliers:{id_komponen}</td><td>{id_vendor,…} (set)</td><td>daftar vendor</td></tr>
+<tr><td>stock:{id_komponen}:{id_vendor}</td><td>[[lokasi, no_urut, max_jumlah],…]</td><td>Q4</td></tr>
+<tr><td>whstock:{lokasi}:{no_urut}</td><td>[[id_komponen, id_vendor, max_jumlah],…]</td><td>Q5 (duplikasi sengaja)</td></tr>
+</table></div>
+
+<h4 class="ui">Contoh data</h4>
+<pre><code><span class="c">// Produk: aggregate dengan indikator tipe</span>
+ShopNS['prod:P01'] = {'type':'barang', 'nama':'Laptop X', 'harga_pokok':9000000,
+                      'no_seri':'SN-001', 'tgl_release':'2025-03-01'}
+ShopNS['prod:P02'] = {'type':'jasa', 'nama':'Servis Laptop', 'harga_pokok':200000,
+                      'deskripsi':'Servis hardware',
+                      'skills':['solder','diagnosa','instalasi OS']}
+ShopNS['serial:SN-001'] = 'P01'            <span class="c">// index unik no_seri</span>
+
+<span class="c">// Order + orderline (weak entity) dalam satu value</span>
+ShopNS['order:5001'] = {'tanggal':'2026-12-01', 'pemesan':'Budi',
+   'lines':[ [1,'P01','Jl. Ganesha 10, Bandung',2],
+             [2,'P02','Jl. Ganesha 10, Bandung',1] ]}
+
+<span class="c">// Komponen, BOM (M:N + atribut jumlah), index kebalikan</span>
+ShopNS['comp:K1'] = {'nama':'RAM 8GB'}
+ShopNS['comp:K2'] = {'nama':'SSD 512GB'}
+ShopNS['bom:P01'] = [ ['K1',2], ['K2',1] ]
+ShopNS['usedby:K1'] = {'P01','P07'}
+
+<span class="c">// Vendor, gudang, relasi ternary</span>
+ShopNS['vendor:V1'] = {'nama':'PT Maju Jaya','alamat':'Jl. Asia Afrika 1','telp':'022-111'}
+ShopNS['wh:Bandung:1'] = {'lokasi':'Bandung','no_urut':1}
+ShopNS['suppliers:K1'] = {'V1','V3'}
+ShopNS['stock:K1:V1']  = [ ['Bandung',1,500], ['Jakarta',2,300] ]
+ShopNS['whstock:Bandung:1'] = [ ['K1','V1',500] ]</code></pre>
+
+<h4 class="ui">Query (hanya get / set)</h4>
+<pre><code><span class="c">// Q1  order beserta orderline: 1 get</span>
+get ShopNS['order:5001']
+<span class="c">// Q2  detail produk: 1 get, cek field 'type' untuk tahu jasa/barang</span>
+get ShopNS['prod:P01']
+<span class="c">// Q3  komponen suatu barang: 1 get (+ get comp:{id} bila perlu nama)</span>
+get ShopNS['bom:P01']
+<span class="c">// Q4  vendor + gudang untuk komponen K1:  get suppliers lalu get stock per vendor</span>
+for v in get ShopNS['suppliers:K1']:  get ShopNS['stock:K1:' + v]
+<span class="c">// Q5  komponen di gudang Bandung/1</span>
+get ShopNS['whstock:Bandung:1']
+
+<span class="c">// Contoh padanan Redis</span>
+HSET prod:P01 type barang nama "Laptop X" harga_pokok 9000000
+SADD usedby:K1 P01 P07
+SETNX serial:SN-001 P01            <span class="c"># gagal bila no_seri sudah ada</span></code></pre>
+
+<h4 class="ui">Justifikasi dan batasan</h4>
+<div class="grid2">
+<div class="card"><b>Mengapa key-value cukup</b>
+<ul>
+<li>Hampir semua query = <b>lookup lewat key</b> yang diketahui (id produk, nomor order).</li>
+<li>Structured value mengurangi jumlah fetch (Q1, Q3 satu get).</li>
+<li>Duplikasi (<code>whstock</code>, <code>usedby</code>) = denormalisasi demi latensi.</li>
+<li>Mudah dipartisi lewat hash(key) → skala horizontal.</li>
+</ul></div>
+<div class="card"><b>Kelemahan (sebut di jawaban!)</b>
+<ul>
+<li>Tidak ada <b>query by value / range query</b>: "produk harga &gt; X" tak bisa tanpa index tambahan.</li>
+<li>Tidak ada FK, join, atau constraint: <b>integritas dijaga aplikasi</b>. Index dan data utama harus diperbarui bersama (tanpa transaksi bisa tidak sinkron).</li>
+<li>Value yang membesar (order dengan ribuan line) memperlambat baca/tulis, pertimbangkan <i>enumerable keys</i> <code>orderline:5001:{n}</code> atau pindah ke document DB.</li>
+</ul></div>
+</div>
+<details><summary>Alternatif untuk orderline: enumerable keys</summary>
+<pre><code>ShopNS['order:5001']       = {'tanggal':'2026-12-01','pemesan':'Budi','nline':2}
+ShopNS['orderline:5001:1'] = {'id_produk':'P01','alamat':'Jl. Ganesha 10','jumlah':2}
+ShopNS['orderline:5001:2'] = {'id_produk':'P02','alamat':'Jl. Ganesha 10','jumlah':1}
+<span class="c">// Ambil semua line: loop n = 1..nline.  Lebih fleksibel bila line sering di-update sendiri,</span>
+<span class="c">// tetapi Q1 jadi 1 + n get dan tidak atomik.</span></code></pre></details>
+</section>
+
+<!-- ============ DOCUMENT ============ -->
+<section class="pane" id="doc" style="--c:var(--doc)" role="tabpanel">
+<h3>Document Database (MongoDB)</h3>
+<p><span class="tag">Hierarki</span> database → collection → document. Sintaks mengikuti slide (<code>insert</code>, <code>find</code>, <code>update</code> dengan <code>$set</code>/<code>$inc</code>, <code>remove</code>); di versi MongoDB modern padanannya <code>insertOne/insertMany</code>, <code>updateOne</code>, <code>deleteOne</code>.</p>
+
+<details class="gloss" open><summary>Istilah Document</summary>
+<div class="scroll"><table>
+<tr><th>Istilah</th><th>Arti</th></tr>
+<tr><td>Document</td><td>Himpunan <b>terurut</b> pasangan key-value (umumnya JSON); value boleh array atau objek bersarang.</td></tr>
+<tr><td>Collection</td><td>Kelompok dokumen tentang entitas sejenis; dapat di-index. Kira-kira setara tabel.</td></tr>
+<tr><td>Embedded document</td><td>Dokumen di dalam dokumen lain; menghindari join, cukup satu lookup.</td></tr>
+<tr><td>Referenced document</td><td>Dokumen menyimpan id/<code>ObjectId</code> dokumen lain, mirip foreign key.</td></tr>
+<tr><td>Schema-less</td><td>Tidak ada struktur formal wajib; aturan ditegakkan kode aplikasi (kecuali id unik).</td></tr>
+<tr><td>Polymorphic schema</td><td>Banyak bentuk dokumen tersirat dalam satu collection.</td></tr>
+<tr><td>Normalisasi / denormalisasi</td><td>Normalisasi mengurangi anomali tetapi butuh join; denormalisasi menambah redundansi demi kecepatan baca.</td></tr>
+<tr><td>Embed vs reference</td><td>Ditentukan oleh access pattern, ukuran dan pertumbuhan, frekuensi update, dan kompleksitas skema.</td></tr>
+<tr><td>Document Interaction Diagram (DID)</td><td>Diagram level logis yang menggambarkan tipe dokumen dan hubungannya.</td></tr>
+<tr><td>Shard / shard key</td><td>Shard = potongan horizontal data di satu server. Shard key = field penentu lokasi dokumen (range, hash, atau list).</td></tr>
+<tr><td>Vertical vs horizontal partitioning</td><td>Vertical memisah kolom; horizontal (sharding) memisah dokumen.</td></tr>
+<tr><td>Compound index</td><td>Index pada beberapa field; juga melayani query pada prefix kirinya.</td></tr>
+<tr><td><code>$set</code>, <code>$inc</code>, <code>$gte</code>, <code>$in</code>, <code>$or</code>, <code>$not</code></td><td>Operator Mongo: set nilai, tambah, lebih besar atau sama, dalam himpunan, atau, negasi.</td></tr>
+</table></div></details>
+
+<h4 class="ui">Kapan embed, kapan reference?</h4>
+<p><b>Embedding</b> = dokumen disimpan <i>di dalam</i> dokumen lain (bersarang). <b>Referencing</b> = dokumen menyimpan id/<code>ObjectId</code> dokumen di collection lain (mirip foreign key). Jawaban ujian yang aman: sebut <b>empat faktor</b> lalu terapkan ke kasusnya.</p>
+<div class="scroll"><table>
+<tr><th>Faktor</th><th>Embed bila…</th><th>Reference bila…</th></tr>
+<tr><td>Jenis relasi</td><td>One-to-one, one-to-many (komentar pada satu post; orderline pada order)</td><td>Many-to-many (mahasiswa–mata kuliah)</td></tr>
+<tr><td>Access pattern</td><td>Data <b>sering dibaca bersama</b></td><td>Diakses terpisah atau jarang</td></tr>
+<tr><td>Ukuran dan pertumbuhan</td><td>Sub-data kecil, jumlahnya terbatas</td><td>Subdokumen besar, tumbuh tanpa batas (dokumen maks 16 MB), atau diakses mandiri (review produk)</td></tr>
+<tr><td>Frekuensi update</td><td>Perlu <b>update atomik</b> pada data terkait</td><td>Bagian tertentu diubah sering dan independen (satu perubahan, banyak salinan bila di-embed)</td></tr>
+<tr><td>Kompleksitas skema</td><td>Model sederhana, hierarkis</td><td>Relasi kompleks dan berevolusi</td></tr>
+</table></div>
+<ul>
+<li><b>Aturan praktis:</b> "data yang dibaca bersama disimpan bersama". Mulai dari query terpenting, desain dokumen agar query itu selesai dengan satu pembacaan.</li>
+<li><b>One-to-many:</b> sisi "one" jadi dokumen utama, sisi "many" jadi array dokumen tersemat.</li>
+<li><b>Many-to-many:</b> dua collection, masing-masing menyimpan <b>daftar id</b> pihak lain (<code>enrolledStudents: [...]</code> dan <code>courses: [...]</code>); minim duplikasi.</li>
+<li><b>Hierarki:</b> parent reference (<code>parentID</code>), child references (<code>childrenIDs</code>), atau list of ancestors (path ke root dalam satu read, tetapi perubahan hierarki bisa butuh banyak write).</li>
+<li><b>Embed + salin sebagian (denormalisasi):</b> boleh, mis. salin <code>product_name</code> ke order item, tetapi jangan berlebihan. Dokumen besar = lebih sedikit dokumen per blok yang terbaca = pembacaan blok bisa naik.</li>
+<li><b>Hybrid:</b> embed yang sering dipakai bersama, reference yang jarang. Contoh kasus TGTS: data makanan mudah rusak di-<i>embed</i>, MSDS (jarang dipakai) di-<i>reference</i> lewat <code>msdsID</code>.</li>
+<li><b>Join di aplikasi</b> diterima bila data terkait memang sebaiknya di dua collection ("kadang katakan tidak pada join").</li>
+</ul>
+<div class="callout good"><b class="t">Contoh pada cerita ini</b><b>Embed:</b> orderline di order (1:N, selalu dibaca bersama, tak berarti tanpa order), skill di jasa, BOM <code>{id_komponen, jumlah}</code> di barang. <b>Reference:</b> <code>id_produk</code> pada orderline (produk berdiri sendiri dan berubah sendiri), <code>id_vendor</code> dan <code>id_komponen</code> (entitas independen yang dipakai banyak pihak). <b>Pindah ke collection terpisah</b> (<code>stok</code>) bila array vendor×gudang per komponen berpotensi sangat besar.</div>
+<details><summary>Kalimat siap pakai untuk jawaban</summary>
+<p>"Orderline saya <i>embed</i> di dokumen order karena relasinya one-to-many, selalu diakses bersama order (Q1), ukurannya kecil dan terbatas, serta tidak memiliki makna tanpa order sehingga dapat diperbarui secara atomik. Produk saya <i>reference</i> lewat <code>id_produk</code> karena diakses dan diubah secara mandiri; hanya <code>nama_produk</code> yang disalin agar tidak perlu lookup kedua, dan saya sadar salinan itu dapat basi bila nama berubah."</p></details>
+
+<h4 class="ui">Keputusan desain (embed vs reference)</h4>
+<div class="scroll"><table>
+<tr><th>Bagian cerita</th><th>Keputusan</th><th>Alasan (4 faktor: access pattern, ukuran, frekuensi update, kompleksitas)</th></tr>
+<tr><td>Produk jasa/barang</td><td><b>Satu collection</b> <code>products</code>, polymorphic, field <code>kategori</code></td><td>Query (order, laporan) memperlakukan keduanya sama (tip 3 subtype). Hanya 2 tipe, jadi tidak "terlalu abstrak".</td></tr>
+<tr><td>Skill (multivalued)</td><td>Array <code>skills</code></td><td>Array native, tidak perlu tabel terpisah.</td></tr>
+<tr><td>Orderline (weak)</td><td><b>Embed</b> array <code>orderlines</code> di <code>orders</code></td><td>One-to-many, selalu dibaca bersama order (Q1), tak punya arti tanpa order, ukuran kecil. <code>no_urut</code> unik per order mengikuti array.</td></tr>
+<tr><td>Orderline → produk</td><td><b>Reference</b> <code>id_produk</code> (+ salin <code>nama_produk</code>)</td><td>Produk diakses mandiri dan berubah sendiri. Denormalisasi secukupnya (hanya nama), jangan seluruh produk.</td></tr>
+<tr><td>Barang–komponen (M:N + jumlah)</td><td>Array <code>komponen:[{id_komponen, jumlah}]</code> di dokumen barang</td><td>Atribut <i>jumlah</i> milik relasi → ikut di elemen array; BOM dibaca bersama barang (Q3). Arah balik lewat index.</td></tr>
+<tr><td>Komponen–vendor–gudang</td><td>Embed <code>suppliers[]</code> → <code>gudang[]</code> di dokumen komponen</td><td>Q4 dari sisi komponen; jumlah vendor dan gudang per komponen terbatas.</td></tr>
+<tr><td>Vendor, Gudang</td><td>Collection sendiri (<code>vendors</code>, <code>warehouses</code>)</td><td>Entitas independen, dirujuk dari banyak komponen.</td></tr>
+</table></div>
+
+<h4 class="ui">Contoh insert (tiap bagian ditandai EMBED atau REF)</h4>
+<p><span class="tag">Legenda</span> <b>EMBED</b> = data ditaruh di dalam dokumen. <b>REF</b> = hanya id yang disimpan, dokumen aslinya ada di collection lain. <b>EMBED+salin</b> = embed sebagian atribut (denormalisasi terbatas) di samping id.</p>
+<pre><code><span class="c">// products: polymorphic (barang vs jasa)</span>
+db.products.insert({_id:"P01", nama:"Laptop X", harga_pokok:9000000, kategori:"barang",
+                    no_seri:"SN-001", tgl_release:ISODate("2025-03-01"),
+                    <span class="c">// EMBED: BOM, karena jumlah milik relasi dan selalu dibaca bersama barang (Q3)</span>
+                    <span class="c">// REF  : id_komponen saja, komponen berdiri sendiri dan dipakai banyak barang (M:N)</span>
+                    komponen:[ {id_komponen:"K1", jumlah:2}, {id_komponen:"K2", jumlah:1} ]})
+db.products.insert({_id:"P02", nama:"Servis Laptop", harga_pokok:200000, kategori:"jasa",
+                    <span class="c">// EMBED: skills (array kecil, hanya dipakai bersama jasa)</span>
+                    deskripsi:"Servis hardware", skills:["solder","diagnosa","instalasi OS"]})
+
+<span class="c">// orders</span>
+db.orders.insert({_id:5001, tanggal:ISODate("2026-12-01"), nama_pemesan:"Budi",
+   <span class="c">// EMBED: orderline (1:N, weak entity, selalu dibaca bersama order, kecil)</span>
+   orderlines:[
+     <span class="c">// REF + salin: id_produk menunjuk ke products; nama_produk disalin agar Q1 tanpa lookup kedua</span>
+     {no_urut:1, id_produk:"P01", nama_produk:"Laptop X",
+      alamat_kirim:"Jl. Ganesha 10, Bandung", jumlah:2},
+     {no_urut:2, id_produk:"P02", nama_produk:"Servis Laptop",
+      alamat_kirim:"Jl. Ganesha 10, Bandung", jumlah:1} ]})
+
+<span class="c">// components</span>
+db.components.insert({_id:"K1", nama:"RAM 8GB",
+   <span class="c">// REF  : id_vendor menunjuk ke vendors (vendor menyuplai banyak komponen, diubah sendiri)</span>
+   <span class="c">// EMBED: gudang + max_jumlah (atribut relasi tiga pihak, dibaca bersama komponen di Q4)</span>
+   suppliers:[ {id_vendor:"V1", gudang:[ {lokasi:"Bandung", no_urut:1, max_jumlah:500},
+                                         {lokasi:"Jakarta", no_urut:2, max_jumlah:300} ]},
+               {id_vendor:"V3", gudang:[ {lokasi:"Bandung", no_urut:1, max_jumlah:200} ]} ]})
+
+<span class="c">// vendors dan warehouses: collection sendiri, jadi target REF (composite key sebagai _id)</span>
+db.vendors.insert({_id:"V1", nama:"PT Maju Jaya", alamat:"Jl. Asia Afrika 1", telepon:"022-111"})
+db.warehouses.insert({_id:{lokasi:"Bandung", no_urut:1}})</code></pre>
+
+<div class="scroll"><table>
+<tr><th>Field</th><th>Keputusan</th><th>Alasan singkat</th></tr>
+<tr><td><code>products.komponen[]</code></td><td>EMBED relasi, REF komponen</td><td>jumlah milik relasi, dibaca bersama barang; komponen dipakai banyak barang</td></tr>
+<tr><td><code>products.skills[]</code></td><td>EMBED</td><td>kecil, hanya milik jasa</td></tr>
+<tr><td><code>orders.orderlines[]</code></td><td>EMBED</td><td>1:N, weak, selalu bersama order (Q1), atomik</td></tr>
+<tr><td><code>orderlines.id_produk</code></td><td>REF (+ salin nama)</td><td>produk berdiri sendiri; salinan nama hemat satu lookup tetapi bisa basi</td></tr>
+<tr><td><code>components.suppliers[].id_vendor</code></td><td>REF</td><td>vendor entitas independen, dipakai banyak komponen</td></tr>
+<tr><td><code>suppliers[].gudang[]</code></td><td>EMBED</td><td>atribut relasi (max_jumlah), dibaca bersama komponen; jumlah terbatas</td></tr>
+</table></div>
+
+<h4 class="ui">Index dan constraint</h4>
+<pre><code><span class="c">// no_seri unik, hanya untuk dokumen yang memilikinya (jasa tidak punya)</span>
+db.products.createIndex({no_seri:1}, {unique:true, sparse:true})
+<span class="c">// komponen → barang (arah balik BOM): multikey index</span>
+db.products.createIndex({"komponen.id_komponen":1})
+<span class="c">// Q5: cari komponen per gudang</span>
+db.components.createIndex({"suppliers.gudang.lokasi":1, "suppliers.gudang.no_urut":1})
+<span class="c">// Q4 arah vendor</span>
+db.components.createIndex({"suppliers.id_vendor":1})</code></pre>
+
+<h4 class="ui">Query</h4>
+<pre><code><span class="c">// Q1  satu dokumen, tanpa join</span>
+db.orders.find({_id:5001})
+<span class="c">// Q2  detail produk</span>
+db.products.find({_id:"P01"})
+<span class="c">// Q3  komponen + jumlah suatu barang (proyeksi)</span>
+db.products.find({_id:"P01"}, {komponen:1})
+<span class="c">// Q4  vendor dan gudang untuk komponen K1 (gudang sudah EMBED: satu read)</span>
+db.components.find({_id:"K1"}, {suppliers:1})
+<span class="c">// Q4b bila butuh nama/telepon vendor: ikuti REF, lookup kedua (join di kode aplikasi)</span>
+db.vendors.find({_id:{$in:["V1","V3"]}}, {nama:1, telepon:1})
+<span class="c">// Q1b bila butuh data produk lengkap dari orderline: ikuti REF id_produk</span>
+db.products.find({_id:{$in:["P01","P02"]}})
+<span class="c">// Q5  komponen yang tersimpan di Bandung/1</span>
+db.components.find({"suppliers.gudang":{$elemMatch:{lokasi:"Bandung", no_urut:1}}}, {nama:1})
+<span class="c">// Contoh filter lain (operator slide): barang dengan harga pokok 5jt–20jt</span>
+db.products.find({kategori:"barang", harga_pokok:{$gte:5000000, $lt:20000000}})
+<span class="c">// Barang yang memakai komponen K1</span>
+db.products.find({"komponen.id_komponen":"K1"}, {nama:1})</code></pre>
+
+<h4 class="ui">Update dan delete</h4>
+<pre><code>db.products.update({_id:"P01"}, {$set:{harga_pokok:9500000}})
+db.orders.update({_id:5001, "orderlines.no_urut":1}, {$inc:{"orderlines.$.jumlah":1}})
+db.products.update({_id:"P01", "komponen.id_komponen":"K1"}, {$set:{"komponen.$.jumlah":3}})
+db.orders.remove({_id:5001})</code></pre>
+
+<h4 class="ui">Justifikasi dan batasan</h4>
+<div class="grid2">
+<div class="card"><b>Kekuatan untuk soal ini</b>
+<ul>
+<li>Subtipe jasa/barang → <b>polymorphic schema</b>, tanpa tabel kosong (NULL).</li>
+<li>Multivalued dan weak entity → <b>embedding</b>, satu read untuk Q1.</li>
+<li>Index sekunder (unik, multikey) menutup kelemahan "lookup hanya lewat key" milik KV.</li>
+</ul></div>
+<div class="card"><b>Kelemahan / yang harus kamu sebut</b>
+<ul>
+<li><b>Schema-less</b> → aturan (jasa wajib punya skill, barang wajib punya no_seri) ditegakkan di <b>kode aplikasi</b> (atau <code>$jsonSchema</code> validator).</li>
+<li>Referensi <code>id_produk</code>/<code>id_vendor</code> tidak dicek DBMS (tanpa FK); salinan <code>nama_produk</code> bisa basi.</li>
+<li>Array tumbuh tanpa batas (dokumen maks 16 MB) → untuk relasi ternary yang besar pakai collection <code>stok</code> terpisah.</li>
+</ul></div>
+</div>
+<details><summary>Alternatif relasi ternary: collection terpisah <code>stok</code></summary>
+<pre><code>db.stok.insert({id_komponen:"K1", id_vendor:"V1", lokasi:"Bandung", no_urut:1, max_jumlah:500})
+db.stok.createIndex({id_komponen:1, id_vendor:1, lokasi:1, no_urut:1}, {unique:true}) <span class="c">// composite key</span>
+db.stok.createIndex({lokasi:1, no_urut:1})                                              <span class="c">// Q5</span>
+db.stok.find({id_komponen:"K1"})                                                         <span class="c">// Q4</span></code></pre>
+<p>Pilih ini bila Q4 dan Q5 sama pentingnya atau array di komponen berpotensi sangat besar. Harga: dua lookup (komponen + stok) atau join di kode aplikasi.</p></details>
+</section>
+
+<!-- ============ COLUMN FAMILY ============ -->
+<section class="pane" id="col" style="--c:var(--col)" role="tabpanel">
+<h3>Column-Family Database (Cassandra / CQL)</h3>
+<p><span class="tag">Prinsip</span> satu query ≈ satu tabel · tanpa join · data diduplikasi ke beberapa tabel · primary key = <b>partition key</b> (menentukan node) + <b>clustering key</b> (urutan dalam partisi).</p>
+
+<details class="gloss" open><summary>Istilah Column-Family</summary>
+<div class="scroll"><table>
+<tr><th>Istilah</th><th>Arti</th></tr>
+<tr><td>Column family</td><td>Kelompok kolom terkait; berupa sparse multidimensional map, sehingga kolom bisa berbeda antar baris dan ditambah dinamis.</td></tr>
+<tr><td>Row key</td><td>Pengenal baris yang juga menentukan penempatan; key sekuensial memicu hotspotting.</td></tr>
+<tr><td>Partition key</td><td>Bagian pertama primary key; menentukan <b>node</b> penyimpan data.</td></tr>
+<tr><td>Clustering key</td><td>Field primary key berikutnya; <b>mengurutkan</b> baris di dalam partisi.</td></tr>
+<tr><td>Keyspace</td><td>Wadah tabel sekaligus pengaturan replikasi.</td></tr>
+<tr><td>Query-driven modelling</td><td>Satu query idealnya satu tabel; data diduplikasi ke beberapa tabel, tanpa join.</td></tr>
+<tr><td>Valueless column</td><td>Nama kolom itu sendiri membawa informasi, mis. ID produk sebagai nama kolom.</td></tr>
+<tr><td>Hotspotting</td><td>Banyak operasi menumpuk di sedikit server. Cegah dengan hash atau prefiks acak (salting).</td></tr>
+<tr><td>Versioning (timestamp)</td><td>Nilai lama disimpan untuk rollback; versi tertua dibuang saat compaction.</td></tr>
+<tr><td>CQL</td><td>Bahasa query Cassandra yang mirip SQL, tanpa join.</td></tr>
+</table></div></details>
+
+<h4 class="ui">Query → tabel</h4>
+<div class="scroll"><table>
+<tr><th>Query</th><th>Tabel</th><th>Primary key</th></tr>
+<tr><td>Q1</td><td><code>order_by_id</code></td><td>((no_order), no_urut)</td></tr>
+<tr><td>Q2</td><td><code>produk</code></td><td>id_produk</td></tr>
+<tr><td>Q3</td><td><code>komponen_by_barang</code></td><td>((id_barang), id_komponen)</td></tr>
+<tr><td>—</td><td><code>barang_by_komponen</code> (arah balik)</td><td>((id_komponen), id_barang)</td></tr>
+<tr><td>Q4</td><td><code>suplai_by_komponen</code></td><td>((id_komponen), id_vendor, lokasi, no_gudang)</td></tr>
+<tr><td>Q5</td><td><code>komponen_by_gudang</code></td><td>((lokasi, no_gudang), id_komponen, id_vendor)</td></tr>
+<tr><td>—</td><td><code>vendor</code>, <code>komponen</code>, <code>produk_by_serial</code></td><td>id / id / no_seri</td></tr>
+</table></div>
+
+<h4 class="ui">Definisi</h4>
+<pre><code>CREATE KEYSPACE shop WITH replication = {'class':'SimpleStrategy','replication_factor':3};
+
+<span class="c">-- sparse: kolom jasa dan barang berbagi satu tabel, yang tak relevan dibiarkan kosong</span>
+CREATE TABLE shop.produk (
+  id_produk text PRIMARY KEY, nama text, harga_pokok decimal, kategori text,
+  deskripsi text, skills set&lt;text&gt;,            <span class="c">-- jasa (multivalued → set)</span>
+  no_seri text, tgl_release date                <span class="c">-- barang</span>
+);
+CREATE TABLE shop.produk_by_serial (no_seri text PRIMARY KEY, id_produk text);  <span class="c">-- menjaga unik</span>
+
+CREATE TABLE shop.order_by_id (
+  no_order int, no_urut int,
+  tanggal date STATIC, nama_pemesan text STATIC,  <span class="c">-- atribut order, sekali per partisi</span>
+  id_produk text, nama_produk text, alamat_kirim text, jumlah int,
+  PRIMARY KEY ((no_order), no_urut)
+) WITH CLUSTERING ORDER BY (no_urut ASC);
+
+CREATE TABLE shop.komponen_by_barang (
+  id_barang text, id_komponen text, nama_komponen text, jumlah int,
+  PRIMARY KEY ((id_barang), id_komponen));
+CREATE TABLE shop.barang_by_komponen (
+  id_komponen text, id_barang text, nama_barang text, jumlah int,
+  PRIMARY KEY ((id_komponen), id_barang));
+
+CREATE TABLE shop.suplai_by_komponen (
+  id_komponen text, id_vendor text, lokasi text, no_gudang int,
+  nama_vendor text, max_jumlah int,
+  PRIMARY KEY ((id_komponen), id_vendor, lokasi, no_gudang));
+CREATE TABLE shop.komponen_by_gudang (
+  lokasi text, no_gudang int, id_komponen text, id_vendor text, max_jumlah int,
+  PRIMARY KEY ((lokasi, no_gudang), id_komponen, id_vendor));
+
+CREATE TABLE shop.vendor   (id_vendor text PRIMARY KEY, nama text, alamat text, telp text);
+CREATE TABLE shop.komponen (id_komponen text PRIMARY KEY, nama text);</code></pre>
+
+<h4 class="ui">Data dan query</h4>
+<pre><code>INSERT INTO shop.produk (id_produk, nama, harga_pokok, kategori, no_seri, tgl_release)
+  VALUES ('P01','Laptop X',9000000,'barang','SN-001','2025-03-01');
+INSERT INTO shop.produk_by_serial (no_seri, id_produk) VALUES ('SN-001','P01') IF NOT EXISTS;
+INSERT INTO shop.order_by_id (no_order,no_urut,tanggal,nama_pemesan,id_produk,nama_produk,alamat_kirim,jumlah)
+  VALUES (5001,1,'2026-12-01','Budi','P01','Laptop X','Jl. Ganesha 10',2);
+INSERT INTO shop.suplai_by_komponen (id_komponen,id_vendor,lokasi,no_gudang,nama_vendor,max_jumlah)
+  VALUES ('K1','V1','Bandung',1,'PT Maju Jaya',500);
+INSERT INTO shop.komponen_by_gudang (lokasi,no_gudang,id_komponen,id_vendor,max_jumlah)
+  VALUES ('Bandung',1,'K1','V1',500);   <span class="c">-- duplikasi: setiap penulisan masuk ke 2 tabel</span>
+
+SELECT * FROM shop.order_by_id WHERE no_order = 5001;                              <span class="c">-- Q1</span>
+SELECT * FROM shop.produk WHERE id_produk = 'P01';                                 <span class="c">-- Q2</span>
+SELECT id_komponen, jumlah FROM shop.komponen_by_barang WHERE id_barang = 'P01';   <span class="c">-- Q3</span>
+SELECT * FROM shop.suplai_by_komponen WHERE id_komponen = 'K1';                    <span class="c">-- Q4</span>
+SELECT * FROM shop.komponen_by_gudang WHERE lokasi = 'Bandung' AND no_gudang = 1;  <span class="c">-- Q5</span></code></pre>
+
+<div class="grid2">
+<div class="card"><b>Justifikasi</b>
+<ul>
+<li>Setiap query dilayani <b>satu partisi</b> → cepat dan terprediksi.</li>
+<li><code>suplai_by_komponen</code> dan <code>komponen_by_gudang</code> adalah dua tampilan atas fakta yang sama (denormalisasi).</li>
+<li>Gudang dengan composite key → <b>composite partition key</b> <code>(lokasi, no_gudang)</code>.</li>
+</ul></div>
+<div class="card"><b>Kelemahan</b>
+<ul>
+<li>Tambah query baru ⇒ sering tambah tabel baru. Konsistensi antar-tabel duplikat jadi tanggung jawab aplikasi.</li>
+<li>Tak ada join; <code>no_seri</code> unik butuh tabel pembantu + <code>IF NOT EXISTS</code> (lightweight transaction, mahal).</li>
+<li>Kolom produk jasa/barang sparse. Bila subtipe banyak, pecah tabel.</li>
+</ul></div>
+</div>
+</section>
+
+<!-- ============ GRAPH ============ -->
+<section class="pane" id="gr" style="--c:var(--gr)" role="tabpanel">
+<h3>Graph Database (Neo4j / Cypher)</h3>
+<p><span class="tag">Prinsip</span> entitas → <b>vertex (node)</b>, relasi → <b>edge</b>; keduanya boleh punya properti. Cocok bila relasi adalah pusat cerita — dan cerita ini penuh relasi.</p>
+
+<details class="gloss" open><summary>Istilah Graph</summary>
+<div class="scroll"><table>
+<tr><th>Istilah</th><th>Arti</th></tr>
+<tr><td>Vertex (node)</td><td>Entitas dengan identifier unik dan properti.</td></tr>
+<tr><td>Edge (link/arc)</td><td>Relasi antar-vertex; dapat berproperti, berarah (directed) atau tak berarah.</td></tr>
+<tr><td>Weight</td><td>Nilai pada edge: biaya, jarak, atau ukuran lain.</td></tr>
+<tr><td>Path / loop</td><td>Path = rangkaian vertex dan edge. Loop = edge dari vertex ke dirinya sendiri.</td></tr>
+<tr><td>Union / intersection / traversal</td><td>Union menggabungkan dua graph; intersection mengambil yang dimiliki keduanya; traversal mengunjungi vertex dengan cara tertentu (depth-first atau breadth-first).</td></tr>
+<tr><td>Centrality / betweenness</td><td>Ukuran seberapa penting atau sentral suatu vertex.</td></tr>
+<tr><td>Cypher</td><td>Bahasa deklaratif Neo4j: kita menyatakan pola, mis. <code>MATCH (a)-[:FOLLOWS]-&gt;(b)</code>.</td></tr>
+<tr><td>Gremlin</td><td>Bahasa traversal: menelusuri graph langkah demi langkah (<code>outE</code>, <code>inV</code>).</td></tr>
+<tr><td>Reifikasi <small>(istilah tambahan, bukan dari slide)</small></td><td>Mengubah sebuah relasi menjadi node sendiri. Dipakai di sini untuk <code>:Suplai</code> karena satu edge tak bisa menghubungkan tiga entitas.</td></tr>
+</table></div></details>
+
+<h4 class="ui">Pemetaan</h4>
+<div class="scroll"><table>
+<tr><th>Konsep ER</th><th>Graph</th></tr>
+<tr><td>Produk → Jasa/Barang</td><td>Node <code>:Produk</code> dengan label tambahan <code>:Jasa</code> atau <code>:Barang</code></td></tr>
+<tr><td>Skill (multivalued)</td><td>Properti array <code>skills</code> (atau node <code>:Skill</code> bila perlu dicari lintas jasa)</td></tr>
+<tr><td>Orderline (weak) + atribut</td><td>Edge <code>(:Order)-[:MEMESAN {no_urut, alamat_kirim, jumlah}]-&gt;(:Produk)</code></td></tr>
+<tr><td>Barang–Komponen + jumlah</td><td>Edge <code>-[:TERDIRI_DARI {jumlah}]-&gt;</code></td></tr>
+<tr><td>Komponen–Vendor–Gudang + max</td><td>Relasi tiga arah → <b>node perantara</b> <code>:Suplai {max_jumlah}</code> yang dihubungkan ke vendor, komponen, dan gudang (reifikasi)</td></tr>
+</table></div>
+
+<pre><code><span class="c">// constraint (unik)</span>
+CREATE CONSTRAINT FOR (p:Produk)   REQUIRE p.id IS UNIQUE;
+CREATE CONSTRAINT FOR (b:Barang)   REQUIRE b.no_seri IS UNIQUE;
+CREATE CONSTRAINT FOR (o:Order)    REQUIRE o.nomor IS UNIQUE;
+CREATE CONSTRAINT FOR (g:Gudang)   REQUIRE (g.lokasi, g.no_urut) IS UNIQUE;
+
+<span class="c">// data</span>
+CREATE (p1:Produk:Barang {id:'P01', nama:'Laptop X', harga_pokok:9000000,
+                          no_seri:'SN-001', tgl_release:date('2025-03-01')})
+CREATE (p2:Produk:Jasa   {id:'P02', nama:'Servis Laptop', harga_pokok:200000,
+                          deskripsi:'Servis hardware', skills:['solder','diagnosa']})
+CREATE (o:Order {nomor:5001, tanggal:date('2026-12-01'), nama_pemesan:'Budi'})
+CREATE (o)-[:MEMESAN {no_urut:1, alamat_kirim:'Jl. Ganesha 10', jumlah:2}]-&gt;(p1)
+CREATE (o)-[:MEMESAN {no_urut:2, alamat_kirim:'Jl. Ganesha 10', jumlah:1}]-&gt;(p2)
+
+CREATE (k1:Komponen {id:'K1', nama:'RAM 8GB'})
+CREATE (p1)-[:TERDIRI_DARI {jumlah:2}]-&gt;(k1)
+CREATE (v1:Vendor {id:'V1', nama:'PT Maju Jaya', alamat:'Jl. Asia Afrika 1', telp:'022-111'})
+CREATE (g1:Gudang {lokasi:'Bandung', no_urut:1})
+CREATE (s:Suplai {max_jumlah:500})
+CREATE (v1)-[:MENYUPLAI]-&gt;(s), (s)-[:UNTUK]-&gt;(k1), (s)-[:DISIMPAN_DI]-&gt;(g1)</code></pre>
+
+<h4 class="ui">Query</h4>
+<pre><code><span class="c">// Q1  order + orderline</span>
+MATCH (o:Order {nomor:5001})-[m:MEMESAN]-&gt;(p:Produk)
+RETURN m.no_urut, p.nama, m.alamat_kirim, m.jumlah ORDER BY m.no_urut
+
+<span class="c">// Q2  detail produk</span>
+MATCH (p:Produk {id:'P01'}) RETURN p
+
+<span class="c">// Q3  komponen + jumlah</span>
+MATCH (:Barang {id:'P01'})-[t:TERDIRI_DARI]-&gt;(k:Komponen) RETURN k.nama, t.jumlah
+
+<span class="c">// Q4  vendor, gudang, max untuk komponen K1</span>
+MATCH (v:Vendor)-[:MENYUPLAI]-&gt;(s:Suplai)-[:UNTUK]-&gt;(:Komponen {id:'K1'}),
+      (s)-[:DISIMPAN_DI]-&gt;(g:Gudang)
+RETURN v.nama, g.lokasi, g.no_urut, s.max_jumlah
+
+<span class="c">// Q5  komponen di gudang Bandung/1</span>
+MATCH (k:Komponen)&lt;-[:UNTUK]-(s:Suplai)-[:DISIMPAN_DI]-&gt;(:Gudang {lokasi:'Bandung', no_urut:1})
+RETURN k.nama, s.max_jumlah
+
+<span class="c">// Bonus (keunggulan graph): barang lain yang berbagi komponen dengan P01</span>
+MATCH (:Barang {id:'P01'})-[:TERDIRI_DARI]-&gt;(k)&lt;-[:TERDIRI_DARI]-(lain:Barang) RETURN DISTINCT lain.nama</code></pre>
+
+<div class="grid2">
+<div class="card"><b>Justifikasi</b>
+<ul>
+<li>Q3/Q4/Q5 adalah <b>traversal</b>, bukan join mahal; query dua-tiga hop tetap murah.</li>
+<li>Pertanyaan baru ("barang apa saja terdampak bila vendor V1 gagal") cukup ditulis ulang, tanpa mendesain tabel baru.</li>
+</ul></div>
+<div class="card"><b>Kelemahan</b>
+<ul>
+<li>Data "record-like" (produk dengan banyak atribut) bukan kekuatan graph.</li>
+<li><code>no_urut</code> unik per order <b>tak dapat ditegakkan</b> pada properti edge (aplikasi yang menjaga).</li>
+<li>Relasi ternary memerlukan node perantara <code>:Suplai</code>; sedikit lebih verbose.</li>
+</ul></div>
+</div>
+</section>
+
+<h2><span class="n">3</span>Perbandingan cepat: konsep ER → paradigma</h2>
+<div class="scroll"><table>
+<tr><th>Konsep dalam soal</th><th style="color:var(--kv)">Key-Value</th><th style="color:var(--doc)">Document</th><th style="color:var(--col)">Column-Family</th><th style="color:var(--gr)">Graph</th></tr>
+<tr><td>Entitas</td><td>Key <code>entitas:id</code></td><td>Dokumen dalam collection</td><td>Baris dalam tabel</td><td>Node + label</td></tr>
+<tr><td>Subtipe (jasa/barang)</td><td>Aggregate + indikator <code>type</code></td><td>Polymorphic schema</td><td>Kolom sparse / tabel terpisah</td><td>Label ganda</td></tr>
+<tr><td>Multivalued</td><td>List di value</td><td>Array</td><td><code>set&lt;&gt;</code> / <code>list&lt;&gt;</code></td><td>Properti array / node</td></tr>
+<tr><td>Weak entity</td><td>List of lists / enumerable key</td><td>Embedded array</td><td>Clustering key</td><td>Edge berproperti / node</td></tr>
+<tr><td>M:N + atribut</td><td>List of lists + inverted index</td><td>Array of objects (embed) atau 2 collection berisi ID</td><td>Dua tabel (kedua arah)</td><td>Edge berproperti</td></tr>
+<tr><td>Ternary</td><td>Key gabungan</td><td>Nested array / collection stok</td><td>Tabel dengan composite PK</td><td>Node perantara</td></tr>
+<tr><td>Unique non-key</td><td>Index key buatan (<code>serial:</code>)</td><td>Unique index</td><td>Tabel pembantu + LWT</td><td>Unique constraint</td></tr>
+<tr><td>Integritas referensial</td><td>Aplikasi</td><td>Aplikasi</td><td>Aplikasi</td><td>Bebas edge dangling (edge butuh node), selain itu aplikasi</td></tr>
+<tr><td>Kapan paling cocok</td><td>Lookup sederhana, latensi rendah</td><td>Data hierarkis, atribut fleksibel</td><td>Skala sangat besar, query tetap</td><td>Relasi dan traversal dominan</td></tr>
+</table></div>
+
+<h2><span class="n">4</span>Template jawaban dan jebakan</h2>
+<div class="grid2">
+<div class="card"><b>Urutan yang aman di lembar jawaban</b>
+<ol>
+<li>Daftar entitas + atribut + key (dengan tipe khusus: multivalued, weak, subtype).</li>
+<li>Asumsi query / access pattern.</li>
+<li>Struktur (namespace + pola key / collection + embed-ref / tabel / node-edge).</li>
+<li>Contoh data dengan sintaks resmi paradigma tersebut.</li>
+<li>Contoh query untuk tiap access pattern.</li>
+<li>Justifikasi satu-dua kalimat per keputusan + batasan yang tidak bisa ditegakkan.</li>
+</ol></div>
+<div class="card"><b>Jebakan yang mudah terlewat</b>
+<ul>
+<li>Gudang punya <b>composite key</b> (lokasi + no_urut), bukan satu id.</li>
+<li><b>max_jumlah</b> milik relasi tiga pihak, bukan milik komponen/vendor/gudang.</li>
+<li><b>jumlah</b> di BOM milik relasi barang–komponen; hanya <i>barang</i> yang punya komponen, bukan jasa.</li>
+<li>Skill itu <b>multivalued</b>; no_seri harus <b>unik</b>.</li>
+<li>Orderline <b>weak</b>: nomor urut hanya unik per order.</li>
+<li>Kategori produk <b>total + disjoint</b>: tepat satu subtipe.</li>
+<li>Jangan lupa menyebut kelemahan paradigma pilihan.</li>
+</ul></div>
+</div>
+
+<footer>Sumber: catatan kuliah IF5101 (Key-Value, Document, Column-family, Graph; Sullivan, <i>NoSQL for Mere Mortals</i>). Sintaks slide memakai API MongoDB lama (<code>insert/update/remove</code>); padanan modern dicantumkan di tab Document. Lanjut ke <a href="UAS-Part2-Pilar.html">Part 2 · Pilar Data Management</a>.</footer>
+</main>
+
+<noscript><style>.pane{display:block!important}.tabs{display:none}</style></noscript>
+<script>
+(function(){
+  /* back button: riwayat browser bila ada, selain itu ke hub */
+  var back=document.getElementById('back'), hub=document.querySelector('a.hub');
+  if(location.protocol==='file:') hub.setAttribute('href','UAS-Hub.md');
+  back.addEventListener('click',function(){
+    var sameOrigin=false; try{ sameOrigin=document.referrer && new URL(document.referrer).origin===location.origin; }catch(e){}
+    if(history.length>1 && (sameOrigin||location.protocol==='file:')) history.back(); else location.href=hub.getAttribute('href');
+  });
+
+  /* tabs */
+  var tabs=[].slice.call(document.querySelectorAll('.tab')), panes=[].slice.call(document.querySelectorAll('.pane'));
+  function show(id,push){
+    tabs.forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.t===id))});
+    panes.forEach(function(p){p.classList.toggle('on',p.id===id)});
+    if(push) history.replaceState(null,'','#'+id);
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.t,true)})});
+  var ids=['kv','doc','col','gr'];
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey||/input|textarea/i.test(e.target.tagName))return;
+    var i=parseInt(e.key,10); if(i>=1&&i<=4){show(ids[i-1],true);}
+  });
+  var h=location.hash.slice(1); if(ids.indexOf(h)>-1) show(h,false);
+
+  /* copy buttons */
+  [].forEach.call(document.querySelectorAll('pre'),function(pre){
+    var b=document.createElement('button'); b.className='copy'; b.textContent='salin';
+    b.addEventListener('click',function(){
+      var txt=pre.querySelector('code').innerText;
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){b.textContent='tersalin';setTimeout(function(){b.textContent='salin'},1200)},function(){b.textContent='gagal'});
+    });
+    pre.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>

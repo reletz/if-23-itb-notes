@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IF5101 UAS — Part 2: Ringkasan Pilar Data Management</title>
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1d2330; --muted:#5d6678; --line:#e3e0d8; --accent:#b4451f;
+  --p1:#2b5aa8; --p2:#1f6f55; --p3:#a8321f; --p4:#8a6a00; --ok:#1f6f55; --warn:#a15c00;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12151c; --panel:#1a1f2a; --ink:#e7eaf1; --muted:#9aa3b5; --line:#2b3243; --accent:#ef8a63;
+  --p1:#7fa8ee; --p2:#58c4a0; --p3:#f08a78; --p4:#e6c35f; --ok:#58c4a0; --warn:#e6a94f;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:6rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Charter","Iowan Old Style","Georgia",serif}
+h1,h2,h3,h4,.ui,table,button,nav,summary{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:.86em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.1em .35em;border-radius:4px}
+.bar{position:sticky;top:0;z-index:20;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;
+  padding:.6rem 1rem;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font:14px system-ui,sans-serif}
+.bar a,.bar button{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:.3rem .7rem;border-radius:999px;cursor:pointer;font:inherit}
+.bar a:hover,.bar button:hover{border-color:var(--accent);color:var(--accent)}
+.bar .sp{flex:1}.bar .here{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav{position:sticky;top:3.05rem;z-index:15;background:var(--bg);border-bottom:1px solid var(--line);padding:.5rem 1rem;display:flex;gap:.4rem;flex-wrap:wrap;font:13px system-ui,sans-serif}
+.nav a{padding:.25rem .7rem;border-radius:8px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel)}
+.nav a.a1{border-left:4px solid var(--p1)}.nav a.a2{border-left:4px solid var(--p2)}.nav a.a3{border-left:4px solid var(--p3)}.nav a.a4{border-left:4px solid var(--p4)}
+.nav a.on{background:var(--ink);color:var(--bg)}
+main{max-width:1020px;margin:0 auto;padding:1.5rem 1rem 6rem}
+h1{font-size:2rem;line-height:1.2;margin:.5rem 0 .3rem;letter-spacing:-.01em}
+h2{font-size:1.5rem;margin:3rem 0 .4rem;padding-top:.5rem;border-top:3px solid var(--c)}
+h2 small{display:block;font:600 .72rem system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-bottom:.2rem}
+h3{font-size:1.05rem;margin:1.5rem 0 .3rem;color:var(--c)}
+p{margin:.45rem 0}
+.lead{color:var(--muted);font-size:1.05rem;max-width:64ch}
+section.pillar{--c:var(--p1)}
+#storage{--c:var(--p1)}#dii{--c:var(--p2)}#security{--c:var(--p3)}#quality{--c:var(--p4)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.7rem 0;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:.42rem .6rem;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--c,var(--ink)) 10%,var(--panel));font-weight:650}
+td:first-child{font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.8rem 1.1rem;margin:.8rem 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+@media(max-width:800px){.grid2,.grid3{grid-template-columns:1fr}}
+.gist{border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--panel));padding:.7rem 1rem;border-radius:0 12px 12px 0;margin:.8rem 0}
+.gist b.t{font:700 .7rem system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--c);display:block}
+.mnem{border:2px dashed var(--c);border-radius:12px;padding:.6rem 1rem;margin:.8rem 0;background:var(--panel)}
+.mnem b.t{font:700 .7rem system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--c);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
+.chip{font:600 .78rem system-ui;padding:.15rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:.6rem 0;font:600 .82rem system-ui}
+.flow span{padding:.25rem .65rem;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.flow i{font-style:normal;color:var(--muted)}
+ul,ol{padding-left:1.25rem;margin:.35rem 0}li{margin:.2rem 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.1rem 1rem;margin:.45rem 0}
+summary{cursor:pointer;font-weight:600;padding:.5rem 0;font-size:.93rem}
+details[open]{border-color:var(--c)}
+details p,details ul{font-size:.93rem}
+.warn{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--panel));padding:.6rem 1rem;border-radius:0 10px 10px 0;margin:.8rem 0;font-size:.92rem}
+.warn b.t{font:700 .7rem system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);display:block}
+.tools{display:flex;gap:.5rem;align-items:center;margin:.8rem 0;flex-wrap:wrap;font:14px system-ui}
+.tools button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:.3rem .8rem;border-radius:8px;cursor:pointer;font:inherit}
+.tools button:hover{border-color:var(--accent)}
+footer{margin-top:4rem;color:var(--muted);font:13px system-ui,sans-serif;border-top:1px solid var(--line);padding-top:1rem}
+@media print{.bar,.nav,.tools{display:none}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div class="bar ui" id="top">
+  <button id="back" title="Kembali ke halaman sebelumnya (atau hub UAS)">← Kembali</button>
+  <a class="hub" href="UAS-Hub">Hub UAS</a>
+  <span class="sp"></span>
+  <a href="UAS-Part1-NoSQL.html">← Part 1 · NoSQL</a>
+  <a class="here" href="UAS-Part2-Pilar.html">Part 2 · Pilar</a>
+</div>
+<nav class="nav" id="nav">
+  <a class="a1" href="#storage">1 · Storage &amp; Operations</a>
+  <a class="a2" href="#dii">2 · Integration &amp; Interoperability</a>
+  <a class="a3" href="#security">3 · Security</a>
+  <a class="a4" href="#quality">4 · Quality</a>
+  <a href="#compare">Lintas pilar</a>
+</nav>
+
+<main>
+<p class="ui" style="margin:0;color:var(--muted);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase">IF5101 Manajemen Data · UAS</p>
+<h1>Part 2 — Ringkasan pilar Data Management</h1>
+<p class="lead">Cakupan UAS di luar NoSQL: <b>Data Storage and Operations</b>, <b>Data Integration and Interoperability (DII)</b>, <b>Data Security</b>, dan <b>Data Quality</b>. Semuanya mengacu ke DAMA-DMBOK 2nd Edition. Setiap pilar: inti → tabel yang perlu dihafal → mnemonik → latihan buka-tutup.</p>
+
+<div class="tools">
+  <button id="openAll">Buka semua latihan</button>
+  <button id="closeAll">Tutup semua</button>
+  <span style="color:var(--muted)">Coba jawab di kepala dulu sebelum membuka.</span>
+</div>
+
+<!-- =================== 1. STORAGE =================== -->
+<section class="pillar" id="storage">
+<h2><small>Pilar 1</small>Data Storage and Operations</h2>
+<div class="gist"><b class="t">Inti</b>Perancangan, implementasi, dan dukungan data tersimpan untuk memaksimalkan nilainya sepanjang siklus hidup. Driver utama: <b>business continuation</b>. Tujuan: <b>availability, integrity, performance</b>.</div>
+
+<h3>Dua sub-aktivitas dan siklus hidup</h3>
+<ul>
+<li><b>Database support</b>: aktivitas siklus hidup data, memastikan performa baik.</li>
+<li><b>Database technology support</b>: definisi kebutuhan/arsitektur teknis, pasang dan kelola teknologi, selesaikan masalah teknologi.</li>
+</ul>
+<div class="flow"><span>Acquisition</span><i>→</i><span>Migration</span><i>→</i><span>Retention</span><i>→</i><span>Expiration</span><i>→</i><span>Disposition</span></div>
+<p><b>Principles:</b> cari peluang otomasi · bangun untuk reuse · terapkan best practice dengan tepat · hubungkan standar database dengan kebutuhan dukungan · tetapkan ekspektasi peran DBA di proyek.</p>
+
+<h3>Peran DBA</h3>
+<div class="scroll"><table>
+<tr><th>Spesialisasi</th><th>Fokus</th></tr>
+<tr><td>Production DBA</td><td>Operasi data: tuning, monitoring, error reporting, backup &amp; recovery, clustering &amp; failover, archiving</td></tr>
+<tr><td>Application DBA</td><td>Satu/beberapa database di <b>semua environment</b>. + layanan ke developer; − terisolasi dari praktik DBA umum</td></tr>
+<tr><td>Procedural DBA</td><td>Stored procedure, trigger, UDF (sering digabung dengan development DBA)</td></tr>
+<tr><td>Development DBA</td><td>Desain data, database khusus seperti sandbox</td></tr>
+<tr><td>Network Storage Administrator</td><td>Hardware/software storage array</td></tr>
+</table></div>
+
+<h3>Arsitektur database</h3>
+<div class="scroll"><table>
+<tr><th>Tipe</th><th>Ciri</th><th>Kelebihan / Kekurangan</th></tr>
+<tr><td>Centralized</td><td>Semua data di satu sistem, satu tempat</td><td>+ integritas maksimal, redundansi minimal, administrasi mudah · − <b>single point of failure</b></td></tr>
+<tr><td>Distributed</td><td>Scale out dari satu ke ribuan mesin; replikasi data; deteksi dan tangani kegagalan; sebagian memakai <b>MapReduce</b></td><td>+ ketersediaan dan skala</td></tr>
+<tr><td>Federated</td><td>Banyak database otonom tampil sebagai satu; data <b>tidak benar-benar diintegrasikan</b></td><td><b>Loosely coupled</b>: komponen menyusun skema federasi sendiri · <b>Tightly coupled</b>: proses independen menerbitkan skema federasi terintegrasi</td></tr>
+<tr><td>Blockchain</td><td>Ledger terdesentralisasi; blok terhubung ke blok sebelumnya</td><td>Transaksi sangat sulit diubah/dihapus</td></tr>
+<tr><td>Cloud</td><td>Lokasi dan konfigurasi fisik tak perlu diketahui pengguna</td><td><b>VM image</b> (pengguna kelola sendiri) · <b>DBaaS</b> (penyedia kelola, bayar per pakai) · <b>Managed hosting</b></td></tr>
+</table></div>
+
+<h3>ACID vs BASE vs CAP</h3>
+<div class="grid2">
+<div class="card"><b>ACID</b> — keandalan transaksi
+<ul><li><b>A</b>tomicity: semua atau tidak sama sekali</li><li><b>C</b>onsistency: aturan sistem selalu dipenuhi</li><li><b>I</b>solation: tiap transaksi berdiri sendiri</li><li><b>D</b>urability: selesai ⇒ tak dapat dibatalkan</li></ul></div>
+<div class="card"><b>BASE</b> — ketersediaan dan skala
+<ul><li><b>B</b>asically <b>A</b>vailable: tetap merespons walau node gagal (data bisa basi)</li><li><b>S</b>oft state: data terus berubah</li><li><b>E</b>ventual consistency: akhirnya konsisten</li></ul></div>
+</div>
+<div class="scroll"><table>
+<tr><th></th><th>ACID</th><th>BASE</th></tr>
+<tr><td>Struktur</td><td>Skema dan tabel wajib, kolom bertipe</td><td>Dinamis, menampung data beragam</td></tr>
+<tr><td>Konsistensi</td><td>Strong</td><td>Strong, eventual, atau none</td></tr>
+<tr><td>Fokus</td><td>Transaksional (row/column)</td><td>Key-value dan wide-column</td></tr>
+<tr><td>Asal</td><td>Penyimpanan aplikasi 1970-an</td><td>Penyimpanan tak terstruktur 2000-an, open-source</td></tr>
+<tr><td>Scaling</td><td>Bergantung produk</td><td>Menyebar otomatis ke commodity server</td></tr>
+</table></div>
+<p><b>CAP:</b> sistem data terdistribusi hanya dapat memiliki <b>paling banyak dua dari tiga</b>: <i>Consistency, Availability, Partition tolerance</i>.</p>
+
+<h3>Media dan environment</h3>
+<div class="grid2">
+<div><table><tr><th>Media</th><th>Ciri</th></tr>
+<tr><td>Disk / SAN</td><td>Persisten; SAN = jaringan storage yang diakses banyak server sebagai shared pool</td></tr>
+<tr><td>In-memory DB</td><td>Dimuat ke memori volatil; paling cepat, optimal bila data muat di memori</td></tr>
+<tr><td>Columnar compression</td><td>Nilai berulang jadi pointer; tabel kecil, I/O berkurang</td></tr>
+<tr><td>Flash / SSD</td><td>Kecepatan memori + persistensi disk</td></tr></table></div>
+<div><table><tr><th>Environment</th><th>Fungsi</th></tr>
+<tr><td>Production</td><td>Proses bisnis nyata</td></tr>
+<tr><td>Development</td><td>Kode dibuat/diuji; patch pertama diterapkan di sini</td></tr>
+<tr><td>Test</td><td>QA, integration, UAT, kadang stress test; <b>pre-production harus mirip produksi</b></td></tr>
+<tr><td>Sandbox</td><td>Koneksi <b>read-only</b> ke produksi; eksperimen</td></tr></table></div>
+</div>
+
+<h3>Proses operasional umum</h3>
+<div class="scroll"><table>
+<tr><th>Proses</th><th>Inti</th></tr>
+<tr><td>Archiving</td><td>Pindah ke media lebih murah/lambat (disk murah, tape); <b>bisa dipulihkan</b></td></tr>
+<tr><td>Purging</td><td>Hapus <b>total</b>, tak bisa dipulihkan. Biaya memelihara data tak boleh melebihi nilainya</td></tr>
+<tr><td>Capacity &amp; growth projection</td><td>Ukuran + overhead (indeks), laju data masuk/keluar</td></tr>
+<tr><td>CDC</td><td>Deteksi perubahan non-invasif: <b>data versioning</b> (kolom penanda) atau <b>log reading</b></td></tr>
+<tr><td>Replication</td><td><b>Active</b>: dibuat di setiap replika · <b>Passive</b>: diproses di primary lalu diteruskan ke secondary</td></tr>
+<tr><td>Resiliency &amp; recovery</td><td><b>Immediate</b> (lewat desain), <b>critical</b> (secepat mungkin), <b>non-critical</b> (boleh ditunda)</td></tr>
+<tr><td>Retention &amp; sharding</td><td>Lama data tersedia · potongan kecil yang diperbarui mandiri</td></tr>
+</table></div>
+
+<h3>Aktivitas, implementasi, governance</h3>
+<ul>
+<li><b>Manage database technology</b> (understand, evaluate, manage &amp; monitor) dan <b>manage databases</b>: requirements → business continuity → instances → performance → test data → data migration.</li>
+<li>Techniques: uji di environment lebih rendah dulu · standar penamaan fisik · <b>semua perubahan lewat script</b>.</li>
+<li>Risk assessment: <b>data loss</b> dan <b>technology readiness</b>.</li>
+<li>Metrics: <b>storage</b>, <b>performance</b>, <b>operational</b>, <b>service</b>. Plus asset tracking (lisensi), <b>data audit</b>, <b>data validation</b>.</li>
+</ul>
+
+<div class="mnem"><b class="t">Mnemonik</b><b>ACID</b> = Atomic, Consistent, Isolated, Durable · <b>BASE</b> = Basically available, Soft state, Eventual · <b>CAP</b>: pilih dua, karena partisi tak terhindarkan, praktiknya memilih CP atau AP · Archive = <i>simpan murah</i>, Purge = <i>musnah</i>.</div>
+
+<h3>Latihan</h3>
+<details><summary>Apa beda archiving dan purging, dan kapan masing-masing dipakai?</summary><p>Archiving memindahkan data tak aktif ke media lebih murah dan lambat; masih bisa direstore. Purging menghapus permanen data usang yang tak lagi bernilai, termasuk untuk keperluan regulasi, sehingga biaya menyimpannya tak melebihi nilainya.</p></details>
+<details><summary>Mengapa sistem terdistribusi tidak bisa menjamin C, A, dan P sekaligus?</summary><p>Saat jaringan terpartisi, sistem harus memilih: menolak/menunda request demi menjaga data tetap konsisten (CP) atau tetap merespons dengan data yang mungkin basi (AP). Karena partisi tak dapat dihindari, praktiknya memilih CP atau AP.</p></details>
+<details><summary>Bandingkan loosely coupled dan tightly coupled federated database.</summary><p>Loosely: tiap database komponen menyusun skema federasinya sendiri. Tightly: sistem komponen memakai proses independen untuk menyusun dan menerbitkan skema federasi terintegrasi. Keduanya tidak memindahkan data fisik ke satu tempat.</p></details>
+<details><summary>Sebutkan tiga cara menjalankan database di cloud.</summary><p>Virtual machine image (pengguna memasang dan mengelola sendiri), Database-as-a-Service (penyedia mengelola, bayar sesuai pemakaian), managed database hosting (penyedia meng-host dan mengelola atas nama pemilik aplikasi).</p></details>
+<details><summary>Active vs passive replication?</summary><p>Active: data yang sama dibuat dan disimpan di setiap replika dari replika lain. Passive: diproses di satu primary lalu state hasilnya diteruskan ke secondary.</p></details>
+<details><summary>Apa fungsi environment sandbox?</summary><p>Ruang eksperimen dengan koneksi read-only ke data produksi, bisa dikelola pengguna, untuk uji hipotesis atau menggabungkan data produksi dengan data tambahan tanpa mengubah produksi.</p></details>
+</section>
+
+<!-- =================== 2. DII =================== -->
+<section class="pillar" id="dii">
+<h2><small>Pilar 2</small>Data Integration and Interoperability (DII)</h2>
+<div class="gist"><b class="t">Inti</b>Perpindahan dan konsolidasi data di dalam dan antar data store, aplikasi, dan organisasi. Mendukung migrasi/konversi, berbagi data, dan distribusi data. Driver: <b>mengelola perpindahan data secara efisien</b> (biaya dan kompleksitas).</div>
+
+<p><b>Prinsip:</b> (1) perspektif enterprise, diterapkan <b>iteratif/inkremental</b>; (2) seimbangkan kebutuhan lokal dan enterprise; (3) <b>akuntabilitas bisnis</b>. <b>Goals:</b> data sesuai format dan waktu, konsolidasi fisik/virtual ke data hub, kurangi biaya dengan model/antarmuka bersama, kenali event bermakna, dukung BI/analytics/MDM.</p>
+<div class="flow"><span>Plan &amp; analyze</span><i>→</i><span>Design</span><i>→</i><span>Develop</span><i>→</i><span>Implement &amp; monitor</span></div>
+
+<h3>ETL vs ELT</h3>
+<div class="flow"><span>Extract (ke staging)</span><i>→</i><span>Transform</span><i>→</i><span>Load</span><i style="margin:0 .6rem">|</i><span>ELT: Extract</span><i>→</i><span>Load (raw data)</span><i>→</i><span>Transform</span></div>
+<div class="scroll"><table>
+<tr><th>Transformasi</th><th>Contoh</th></tr>
+<tr><td>Format</td><td>EBCDIC → ASCII</td></tr>
+<tr><td>Struktur</td><td>Denormalized → normalized</td></tr>
+<tr><td>Semantic conversion</td><td>Gender <code>L/P</code> dan <code>1/0</code> diseragamkan</td></tr>
+<tr><td>De-duping</td><td>Hapus baris duplikat bila key harus unik</td></tr>
+<tr><td>Re-ordering</td><td>Ubah urutan elemen/record</td></tr>
+</table></div>
+<p>ELT dipakai bila <b>target punya kemampuan transformasi lebih besar</b>; data sumber tersimpan sebagai <b>raw data</b>. <b>Data mapping</b> mendokumentasikan sumber, aturan identifikasi, target, aturan identifikasi baris target, dan aturan transformasi.</p>
+
+<h3>Tantangan desain ETL</h3>
+<div class="scroll"><table>
+<tr><th>Tantangan</th><th>Penanganan</th></tr>
+<tr><td>Variasi data</td><td><b>Data profiling</b> pada sumber; jaga skalabilitas sesuai SLA</td></tr>
+<tr><td>Keunikan key</td><td>Pelanggan sama punya key berbeda antar sumber (SSN, telepon, surrogate) ⇒ konsolidasi dimensi</td></tr>
+<tr><td>Kinerja (load paling lambat)</td><td>Matikan integrity check dan trigger · drop indeks lalu buat ulang · bangkitkan ID di layer ETL · <b>bulk load</b> · partisi seimbang</td></tr>
+<tr><td>Paralelisme</td><td><b>Data</b> (pecah file) · <b>Pipeline</b> (komponen berbeda pada stream yang sama) · <b>Component</b> (proses berbeda pada stream berbeda)</td></tr>
+<tr><td>Failure recovery</td><td><code>row_id</code> per baris, <code>run_id</code> per potongan proses, <b>checkpoint</b> setelah fase tertentu</td></tr>
+</table></div>
+
+<h3>Latency dan mode pemrosesan</h3>
+<div class="flow"><span>Batch (tinggi)</span><i>→</i><span>Near-real-time</span><i>→</i><span>Stream</span><i>→</i><span>Real-time sinkron (terendah)</span></div>
+<ul>
+<li><b>Batch</b>: gumpalan/file; <i>snapshot</i> (seluruh data) atau <i>delta</i> (yang berubah). Bagus untuk volume besar dalam jendela waktu singkat.</li>
+<li><b>Near-real-time</b>: kumpulan kecil terjadwal atau event-driven, <b>asinkron</b>: penyedia tak menunggu acknowledgement; data bisa tiba tak berurutan.</li>
+<li><b>Stream</b>: latensi rendah, asinkron, massive multi-processing, investasi besar.</li>
+<li><b>Real-time sinkron</b>: dua dataset harus selalu sama; proses <b>menunggu konfirmasi</b> ⇒ risiko <b>blocking</b>.</li>
+<li><b>CDC</b> (hanya perubahan): (1) penanda timestamp/kode/flag, (2) daftar identifier yang berubah, (3) salinan data berubah ke objek terpisah dalam transaksi.</li>
+</ul>
+
+<h3>Interaction model</h3>
+<div class="scroll"><table>
+<tr><th>Model</th><th>Cara</th><th>Masalah</th></tr>
+<tr><td>Point-to-point</td><td>Sistem saling kirim langsung</td><td>Antarmuka ≈ <b>s²</b>; dampak pemrosesan ke sumber; inkonsistensi</td></tr>
+<tr><td>Hub-and-spoke</td><td>Data bersama di <b>data hub</b> pusat</td><td>Pandangan konsisten, dampak sumber kecil · overhead dan latency hub</td></tr>
+<tr><td>Publish-and-subscribe</td><td>Penyedia <b>mendorong</b>, konsumen <b>berlangganan</b> via katalog data services</td><td>Data otomatis terkirim ke subscriber</td></tr>
+</table></div>
+
+<h3>Arsitektur integrasi</h3>
+<div class="scroll"><table>
+<tr><th>Konsep</th><th>Inti</th></tr>
+<tr><td>Tight coupling</td><td>Biasanya sinkron; satu mati ⇒ keduanya mati</td></tr>
+<tr><td>Loose coupling</td><td>Tanpa menunggu respons; satu boleh mati tanpa menjatuhkan yang lain (contoh SOA + ESB)</td></tr>
+<tr><td>Orchestration &amp; process control</td><td>Mengatur urutan banyak proses; log, alert, exception, dependensi job</td></tr>
+<tr><td>EAI</td><td>Modul berinteraksi <b>hanya lewat API</b>; data store hanya diubah modul pemiliknya</td></tr>
+<tr><td>ESB</td><td>Sistem <b>perantara</b> yang meneruskan pesan; aplikasi terenkapsulasi</td></tr>
+<tr><td>SOA</td><td>Data service via service call; layanan tak mengenal pemanggil, implementasi <b>black box</b>; ada katalog layanan</td></tr>
+<tr><td>CEP</td><td>Gabungkan banyak sumber event, kenali event bermakna, prediksi, picu respons real-time</td></tr>
+<tr><td>Data federation / virtualization</td><td>Akses gabungan data store tanpa integrasi fisik / tampil sebagai satu database</td></tr>
+<tr><td>DaaS / iPaaS</td><td>Data berlisensi on demand / integrasi sebagai layanan cloud</td></tr>
+</table></div>
+
+<h3>Standar, tools, governance</h3>
+<div class="chips"><span class="chip">GTFS · transportasi publik</span><span class="chip">HL7 · kesehatan</span><span class="chip">FDX · finansial</span></div>
+<ul>
+<li><b>Tools:</b> ETL/transformation engine, data virtualization server, ESB, business rules engine, pemodelan, profiling, metadata repository.</li>
+<li><b>Governance:</b> keputusan <b>business-driven</b>; <b>data sharing agreement / MOU</b> dibuat <i>sebelum</i> antarmuka dibangun, disetujui business data steward; <b>data lineage</b> terdokumentasi.</li>
+<li><b>Metrics:</b> availability · volume &amp; speed (latency) · cost &amp; complexity.</li>
+</ul>
+
+<div class="mnem"><b class="t">Mnemonik</b><b>Latency turun:</b> Batch → Near-RT → Stream → Real-time. <b>Coupling:</b> Tight = sinkron = rapuh. <b>3 parallel:</b> Data, Pipeline, Component. <b>CDC 3 cara:</b> Penanda, Daftar, Salinan.</div>
+
+<h3>Latihan</h3>
+<details><summary>Mengapa point-to-point tidak skalabel?</summary><p>Jumlah antarmuka mendekati kuadrat jumlah sistem (s²), beban mengelola antarmuka bisa melebihi beban mendukung sistemnya, suplai data membebani sumber operasional, dan banyaknya antarmuka membuat data hilir tidak konsisten.</p></details>
+<details><summary>Kapan memilih ELT dibanding ETL?</summary><p>Bila target memiliki kemampuan transformasi lebih besar daripada sumber atau aplikasi perantara. Data dimuat dulu sebagai raw data, ditransformasi di target, dan raw data berguna untuk proses lain.</p></details>
+<details><summary>Bagaimana mempercepat load pada ETL?</summary><p>Nonaktifkan integrity checking dan trigger selama load, drop indeks lalu buat ulang, bangkitkan ID di layer ETL, gunakan bulk load (paralel), dan jaga ukuran partisi seimbang.</p></details>
+<details><summary>Beda tiga jenis paralelisme ETL?</summary><p>Data: satu file sekuensial dipecah untuk akses paralel. Pipeline: beberapa komponen berjalan bersamaan pada stream yang sama. Component: beberapa proses berbeda pada stream berbeda dalam satu job.</p></details>
+<details><summary>Mengapa real-time sinkron berisiko?</summary><p>Proses menunggu konfirmasi sebelum lanjut sehingga transaksi yang dapat diproses lebih sedikit dan bisa terjadi blocking yang menunda transaksi lain. Imbalannya state management lebih sederhana.</p></details>
+<details><summary>Apa tujuan data lineage dan data sharing agreement?</summary><p>Lineage melacak bagaimana data dihasilkan, ditransformasi, dikirim, dan dipakai (dibutuhkan saat mengubah data flow). Sharing agreement mengatur tanggung jawab dan penggunaan yang diperbolehkan sebelum antarmuka dikembangkan.</p></details>
+</section>
+
+<!-- =================== 3. SECURITY =================== -->
+<section class="pillar" id="security">
+<h2><small>Pilar 3</small>Data Security</h2>
+<div class="gist"><b class="t">Inti</b>Perencanaan, pengembangan, dan pelaksanaan kebijakan serta prosedur keamanan untuk memberi <b>authentication, authorization, access, dan auditing</b> yang tepat. Tujuan: izinkan akses yang tepat, cegah yang tidak tepat; dukung kepatuhan; penuhi kebutuhan stakeholder.</div>
+
+<h3>Sumber kebutuhan, driver, prinsip</h3>
+<ul>
+<li><b>Sumber:</b> stakeholder concerns · government regulation · necessary business access needs (<b>prinsip Goldilocks</b>: keamanan harus "pas") · legitimate business concerns.</li>
+<li><b>Drivers:</b> risk reduction (mulai dari <b>klasifikasi data</b>), business growth, security as an asset (klasifikasi disimpan sebagai <b>metadata</b>).</li>
+<li><b>Prinsip:</b> collaboration · enterprise approach · proactive · clear accountability (chain of custody) · metadata-driven · <b>reduce risk by reducing exposure</b>.</li>
+</ul>
+
+<h3>Vulnerability · Threat · Risk</h3>
+<div class="grid3">
+<div class="card"><b>Vulnerability</b><br>Kelemahan sistem yang memungkinkan diserang (tanpa patch, password lemah, pengguna tak terlatih)</div>
+<div class="card"><b>Threat</b><br>Tindakan ofensif potensial dari dalam/luar (email virus, DoS, eksploitasi kerentanan)</div>
+<div class="card"><b>Risk</b><br>Kemungkinan kerugian: probabilitas, besar kerusakan, dampak, biaya perbaikan dan pencegahan</div>
+</div>
+<p><b>Tiga kehilangan:</b> <i>Integrity</i> (modifikasi tak sah), <i>Availability</i>, <i>Confidentiality</i> (pengungkapan tak sah). <b>Klasifikasi risiko data:</b> <b>CRD</b> Critical (agresif diburu, nilai finansial langsung tinggi) · <b>HRD</b> High (aktif dicari, beri keunggulan kompetitif) · <b>MRD</b> Moderate (kurang bernilai bagi pihak tak berwenang). Organisasi: grup information security / <b>CISO</b> melapor ke CIO atau CEO.</p>
+
+<h3>Proses 4A + E dan monitoring</h3>
+<div class="scroll"><table>
+<tr><th>Elemen</th><th>Arti</th></tr>
+<tr><td>Access</td><td>Individu berwenang dapat mengakses sistem tepat waktu</td></tr>
+<tr><td>Audit</td><td>Tinjau tindakan keamanan dan aktivitas pengguna demi kepatuhan</td></tr>
+<tr><td>Authentication</td><td><b>Verifikasi</b> identitas (password, token, biometrik)</td></tr>
+<tr><td>Authorization</td><td>Beri <b>hak</b> mengakses view data sesuai peran</td></tr>
+<tr><td>Entitlement</td><td><b>Keseluruhan</b> elemen data yang terpapar oleh satu keputusan otorisasi</td></tr>
+</table></div>
+<p><b>Active monitoring</b>: real-time, alert, sebagian menghentikan aktivitas di luar profil. <b>Passive monitoring</b>: snapshot berkala lalu bandingkan tren dengan benchmark.</p>
+<p><b>Istilah jaringan:</b> backdoor · bot/zombie · cookie · firewall · perimeter · DMZ · super user account (darurat, cepat kedaluwarsa) · key logger · penetration testing · VPN.</p>
+
+<h3>Jenis data security dan pembatasan</h3>
+<div class="chips"><span class="chip">Facility</span><span class="chip">Device</span><span class="chip">Credential</span><span class="chip">Electronic communication</span></div>
+<div class="grid2">
+<div><table><tr><th>Level kerahasiaan (need-to-know)</th><th>Aturan</th></tr>
+<tr><td>General audiences</td><td>Siapa pun termasuk publik</td></tr>
+<tr><td>Internal use only</td><td>Karyawan/anggota; risiko kecil bila tersebar</td></tr>
+<tr><td>Confidential</td><td>Tak boleh keluar organisasi tanpa NDA</td></tr>
+<tr><td>Restricted confidential</td><td>Individu berperan tertentu dengan need-to-know</td></tr>
+<tr><td>Registered confidential</td><td>Wajib <b>tanda tangan perjanjian legal</b></td></tr></table></div>
+<div><table><tr><th>Regulasi (allowed-to-know)</th><th>Cakupan</th></tr>
+<tr><td>PII / PPI</td><td>Mengidentifikasi individu</td></tr>
+<tr><td>Financially sensitive</td><td>Data finansial, insider belum publik</td></tr>
+<tr><td>PHI</td><td>Kesehatan dan perawatan medis</td></tr>
+<tr><td>Educational records</td><td>Data pendidikan</td></tr>
+<tr><td>PCI-DSS</td><td>Nama, nomor kartu, rekening, kedaluwarsa</td></tr>
+<tr><td>Trade secret · kontrak</td><td>Rahasia dagang · pembatasan kontraktual</td></tr></table></div>
+</div>
+
+<h3>Enkripsi, obfuscation, masking</h3>
+<div class="scroll"><table>
+<tr><th>Metode</th><th>Cara</th><th>Contoh</th></tr>
+<tr><td>Hash</td><td>Data → representasi matematis</td><td>MD5, SHA</td></tr>
+<tr><td>Private-key (simetris)</td><td>Satu kunci pengirim dan penerima</td><td>DES, 3DES, AES, IDEA</td></tr>
+<tr><td>Public-key (asimetris)</td><td>Kunci publik mengenkripsi, kunci privat membuka</td><td>RSA, Diffie-Hellman, PGP</td></tr>
+</table></div>
+<p><b>Masking</b> menyamarkan tanpa kehilangan makna dan relasi. <b>Persistent</b>: permanen dan tak dapat dibalik (cocok untuk data uji). <b>Dynamic</b>: hanya mengubah <i>tampilan</i>. Metode: substitution, shuffling, temporal variance, value variance, nulling, randomization, encryption, expression masking, key masking.</p>
+
+<h3>Access control</h3>
+<div class="scroll"><table>
+<tr><th>Model</th><th>Mekanisme</th><th>Kelebihan / Kekurangan</th></tr>
+<tr><td>DAC</td><td><b>Grant/revoke</b>; access matrix (subject × object)</td><td>Fleksibel · rentan <b>Trojan horse</b></td></tr>
+<tr><td>MAC (Bell-LaPadula)</td><td>Kelas keamanan <b>TS ≥ S ≥ C ≥ U</b>. <b>Simple security</b>: baca bila class(S) ≥ class(O) <i>(no read up)</i>. <b>Star property</b>: tulis bila class(S) ≤ class(O) <i>(no write down)</i></td><td>Proteksi tinggi · kaku</td></tr>
+<tr><td>RBAC</td><td>Izin dilekatkan ke <b>role</b>, user ditugaskan ke role; <b>role hierarchy</b>, <b>temporal constraint</b></td><td>Cocok enterprise dan web</td></tr>
+</table></div>
+<div class="card"><b>Relasi multilevel (contoh slide)</b> — pembaca level C melihat Smith: salary 40000, performance NULL; pembaca U tidak melihat Brown sama sekali, hanya Smith dengan name saja.</div>
+
+<h3>Authorization di SQL</h3>
+<ul>
+<li>Data: <b>read, insert, update, delete</b>. Skema: <b>index, resources, alteration, drop</b>.</li>
+<li><code>grant select on instructor to U1, public, role</code> · <code>revoke … from …</code>. Pemberi harus sudah punya privilege atau DBA. Grant pada view ≠ grant pada relasi dasar.</li>
+<li><b>Role</b> dapat diwariskan (<code>grant instructor to dean</code>). <b>View</b> membatasi akses ke sebagian data.</li>
+<li><code>with grant option</code> memperbolehkan meneruskan hak. <code>references</code> mengizinkan membuat foreign key.</li>
+<li><b>Authorization graph</b> berakar di DBA: privilege ada bila ada jalur dari DBA. <code>revoke … <b>cascade</b></code> ikut mencabut turunan; <code>revoke … <b>restrict</b></code> gagal bila ada turunan.</li>
+</ul>
+
+<h3>Risiko sistem dan mitigasi</h3>
+<div class="scroll"><table>
+<tr><th>Risiko</th><th>Mitigasi</th></tr>
+<tr><td>Abuse of excessive privilege</td><td>Query-level access control (operasi dan data minimum)</td></tr>
+<tr><td>Abuse of legitimate privilege</td><td>Kontrol akses yang menegakkan kebijakan (yang tidak sengaja lebih umum)</td></tr>
+<tr><td>Unauthorized privilege elevation</td><td>IPS + query-level access control</td></tr>
+<tr><td>Service / shared account abuse</td><td>Batasi tugas dan sistem; dokumentasikan distribusi kredensial</td></tr>
+<tr><td>Platform intrusion</td><td>Patch rutin, IPS, firewall</td></tr>
+<tr><td>SQL injection</td><td><b>Sanitasi semua input</b>, parameterized query</td></tr>
+<tr><td>Default password</td><td>Ganti dan hapus semua default</td></tr>
+<tr><td>Backup data abuse</td><td><b>Enkripsi semua backup</b></td></tr>
+</table></div>
+<p><b>Social engineering</b> (menipu orang), <b>phishing</b> (email/pesan umpan), <b>malware</b> (virus, worm, spyware, key logger, adware).</p>
+
+<div class="mnem"><b class="t">Mnemonik</b><b>BLP:</b> <i>"Read down, write up"</i>: baca ke bawah (class lebih rendah), tulis ke atas. <b>4A+E</b>: Access, Audit, Authentication, Authorization + Entitlement. <b>CRD › HRD › MRD</b>. <b>CIA</b> = Confidentiality, Integrity, Availability.</div>
+
+<h3>Latihan</h3>
+<details><summary>Seorang user level C ingin menulis ke object level U. Boleh? Mengapa?</summary><p>Tidak boleh. Star property: menulis hanya bila class(S) ≤ class(O), padahal C &gt; U. Tujuannya mencegah kebocoran informasi tingkat tinggi ke object berlevel rendah (no write down). Membaca object U oleh user C diperbolehkan (no read up dipenuhi).</p></details>
+<details><summary>Apa perbedaan DAC dan MAC? Mengapa DAC lebih umum di praktik?</summary><p>DAC: pemilik memberi hak lewat grant/revoke; fleksibel tetapi rentan Trojan horse. MAC: kelas keamanan tetap pada subject dan object; proteksi tinggi tetapi kaku. Praktik memilih DAC karena trade-off keamanan vs kemudahan penerapan lebih baik.</p></details>
+<details><summary>Apa yang terjadi bila DBA mencabut hak Amit dengan restrict vs cascade, sedangkan Amit sudah meneruskan hak ke Satoshi?</summary><p>Restrict: pencabutan gagal karena ada privilege turunan. Cascade: hak Amit dan hak turunan (Satoshi) ikut dicabut, kecuali Satoshi masih menerima hak yang sama lewat jalur lain dari DBA.</p></details>
+<details><summary>Beda persistent dan dynamic data masking?</summary><p>Persistent mengubah data secara permanen dan tak dapat dibalik, tetap layak untuk menguji proses dan laporan. Dynamic hanya mengubah tampilan ke pengguna tanpa mengubah data asli.</p></details>
+<details><summary>Bagaimana mencegah SQL injection?</summary><p>Sanitasi seluruh input dan gunakan parameterized query alih-alih menggabungkan input ke string query; tambah query-level access control dan prinsip least privilege.</p></details>
+<details><summary>Beda confidentiality level dan regulation?</summary><p>Confidentiality: dari kebutuhan organisasi, dibagikan secara need-to-know (lima level dari general audiences sampai registered confidential). Regulation: dari aturan eksternal (hukum, industri, kontrak), dibagikan secara allowed-to-know (PII, PHI, PCI-DSS, dst.).</p></details>
+</section>
+
+<!-- =================== 4. QUALITY =================== -->
+<section class="pillar" id="quality">
+<h2><small>Pilar 4</small>Data Quality</h2>
+<div class="gist"><b class="t">Inti</b>Data berkualitas bila memenuhi harapan dan kebutuhan konsumennya, yaitu <b>fit for purpose</b>; istilah ini juga berarti <i>proses</i> mengukur dan memperbaikinya. Dijalankan sebagai <b>program berkelanjutan</b>, bukan proyek sekali jadi.</div>
+
+<ul>
+<li><b>Drivers:</b> tingkatkan nilai data · kurangi risiko dan biaya · tingkatkan efisiensi dan produktivitas · jaga reputasi.</li>
+<li><b>Prinsip:</b> criticality · lifecycle management · <b>prevention</b> · <b>root cause remediation</b> · governance · standards-driven · objective measurement · embedded in business processes · systematically enforced · connected to service levels.</li>
+<li><b>Critical data</b> dinilai dari kebutuhan untuk: pelaporan regulasi, pelaporan keuangan, kebijakan bisnis, operasi berkelanjutan, strategi bisnis. Master data kritis menurut definisi.</li>
+</ul>
+
+<h3>Enam dimensi inti (DAMA UK 2013)</h3>
+<div class="scroll"><table>
+<tr><th>Dimensi</th><th>Arti</th><th>Rule contoh</th></tr>
+<tr><td>Completeness</td><td>Proporsi data tersimpan terhadap potensi 100%</td><td>Kode pos wajib terisi</td></tr>
+<tr><td>Uniqueness</td><td>Tak ada entitas tercatat lebih dari sekali</td><td>Satu record per entitas</td></tr>
+<tr><td>Timeliness</td><td>Data mewakili kenyataan pada waktu yang diperlukan</td><td>Diukur terhadap volatilitas</td></tr>
+<tr><td>Validity</td><td>Sesuai sintaks (format, tipe, rentang)</td><td>Gender hanya L atau P</td></tr>
+<tr><td>Accuracy</td><td>Mewakili objek/kejadian dunia nyata</td><td>Bandingkan dengan sumber terverifikasi</td></tr>
+<tr><td>Consistency</td><td>Tak ada perbedaan antar representasi</td><td>Tanggal lulus ≥ tanggal masuk</td></tr>
+</table></div>
+<p>Dimensi umum lain: <b>integrity</b> (completeness + accuracy + consistency; sering = referential integrity), <b>reasonability</b>, <b>currency</b>. Tiga kerangka klasik: <b>Strong-Wang</b> (persepsi konsumen: intrinsic, contextual, representational, accessibility), <b>Redman</b> (model data, nilai, representasi), <b>English</b> (inherent vs pragmatic).</p>
+
+<h3>Mengukur: metrik dan SLA</h3>
+<div class="card">Metrik memuat: <b>dimensi, measure, rumus, status indicator (ambang)</b>.<br>
+Completeness = (populated / total) × 100 → kode pos 700.000/1.000.000 = <b>70%</b> (&lt; 80% ⇒ <i>unacceptable</i>).<br>
+Uniqueness = (duplikat / total) × 100 → ambang: <i>unacceptable</i> bila &gt; 0%.</div>
+<div class="warn"><b class="t">Koreksi sumber</b>Contoh uniqueness di slide menulis "1.000 duplikat", padahal hasil 1,0% hanya cocok untuk <b>10.000</b> duplikat dari 1.000.000. Pastikan pembilang sama dengan rumus saat menghitung sendiri.</div>
+<ul>
+<li><b>SLA data quality:</b> elemen data tercakup, dimensi dan ekspektasi tiap sistem, metode ukur dan <b>ambang penerimaan</b>, steward yang diberi tahu, tenggat dan eskalasi.</li>
+<li><b>ISO 8000:</b> standar pertukaran <b>master data</b> dan <i>portability</i>. <b>Metadata</b> mendefinisikan makna data dan menjadi tempat hasil pengukuran dibagikan.</li>
+<li><b>Pelaporan:</b> scorecard · trend · metrik SLA · manajemen isu · kepatuhan · dampak positif.</li>
+</ul>
+
+<h3>Aktivitas dan siklus</h3>
+<div class="flow"><span>Strategi</span><i>→</i><span>Definisi data berkualitas</span><i>→</i><span>Initial assessment</span><i>→</i><span>Prioritas perbaikan</span><i>→</i><span>Tujuan</span><i>→</i><span>Operasi DQ</span></div>
+<div class="flow"><span>Plan</span><i>→</i><span>Do</span><i>→</i><span>Check</span><i>→</i><span>Act</span><i>(Shewhart/Deming; data = produk dari proses)</i></div>
+<ul>
+<li><b>Plan:</b> nilai ruang lingkup, dampak, prioritas isu. <b>Do:</b> tangani akar masalah. <b>Check:</b> pantau metrik. <b>Act:</b> tangani isu baru, ulangi siklus.</li>
+<li><b>Pengelolaan isu (4 langkah):</b> diagnosing (telusuri lineage) → formulating options → resolving (bersama business owner) → catat di sistem pelacakan insiden.</li>
+</ul>
+
+<h3>Business rules (jenis)</h3>
+<div class="chips"><span class="chip">Definitional conformance</span><span class="chip">Value presence</span><span class="chip">Format compliance</span><span class="chip">Value domain membership</span><span class="chip">Range conformance</span><span class="chip">Mapping conformance</span><span class="chip">Consistency</span><span class="chip">Accuracy verification</span><span class="chip">Uniqueness verification</span><span class="chip">Timeliness validation</span></div>
+
+<h3>Penyebab masalah</h3>
+<div class="scroll"><table>
+<tr><th>Area</th><th>Contoh penyebab</th></tr>
+<tr><td>Kepemimpinan</td><td>Kurang komitmen, kesadaran, pembenaran bisnis; governance/manajemen lemah</td></tr>
+<tr><td>Entri data</td><td>Tanpa validasi · tata letak list · <b>field overloading</b> · pelatihan kurang · aturan bisnis terlambat · proses tak konsisten</td></tr>
+<tr><td>Pemrosesan</td><td>Asumsi keliru tentang sumber · aturan usang · perubahan struktur tanpa pemberitahuan · referential integrity dimatikan demi kinerja · duplikat · coding salah · <b>temporal mismatch</b></td></tr>
+<tr><td>Perbaikan jadi masalah</td><td>Patch manual/script darurat: mengubah lebih banyak data dari yang dibutuhkan atau tak menerapkan ke seluruh data historis</td></tr>
+</table></div>
+
+<h3>Profiling, cleansing, enhancement</h3>
+<ul>
+<li><b>Profiling</b> (langkah pertama; <i>belum memperbaiki</i>): count null, max/min value, max/min length, frequency distribution, data type &amp; format.</li>
+<li><b>Cleansing / scrubbing:</b> perbaiki ke standar dan aturan domain; idealnya di <b>sumber</b> atau proses pembentuknya.</li>
+<li><b>Enhancement / enrichment:</b> timestamp, audit data (lineage), reference vocabularies, contextual, geographic, demographic, psychographic, valuation.</li>
+<li><b>Parsing</b> (pola ke rule engine) dan <b>standardization</b> (variasi penulisan → bentuk standar).</li>
+</ul>
+
+<h3>Tools, teknik, SPC, RCA</h3>
+<div class="grid2">
+<div class="card"><b>Teknik</b><ul>
+<li><b>Preventive</b>: kontrol entri, latih produsen data, tegakkan aturan, tuntut kualitas pemasok, stewardship, change control</li>
+<li><b>Corrective</b>: setelah masalah terdeteksi; sasar <b>akar masalah</b>; otomatis atau manual</li>
+<li><b>Code module</b> check/audit yang dipakai ulang</li></ul>
+<p><small>Preventif lebih murah daripada korektif.</small></p></div>
+<div class="card"><b>SPC dan RCA</b><ul>
+<li><b>Control chart</b>: garis tengah + <b>UCL / LCL</b>. Titik di luar batas = <b>special cause</b></li>
+<li>RCA: <b>Pareto</b> (80/20), <b>fishbone</b> (Ishikawa), track and trace, process analysis, <b>Five Whys</b></li></ul></div>
+</div>
+<p><b>Metrik yang efektif (6):</b> measurability · business relevance · acceptability (ada ambang) · accountability/stewardship · controllability · trending.</p>
+
+<div class="mnem"><b class="t">Mnemonik</b><b>Dimensi DAMA UK:</b> <b>C</b>ompleteness, <b>U</b>niqueness, <b>T</b>imeliness, <b>V</b>alidity, <b>A</b>ccuracy, <b>C</b>onsistency ("CUT VAC"). <b>PDCA</b> = Plan, Do, Check, Act. <b>Prevent › Correct</b>.</div>
+
+<h3>Latihan</h3>
+<details><summary>Hitung completeness bila 450.000 dari 600.000 record punya nomor telepon. Acceptable bila ambang 80%?</summary><p>(450.000 / 600.000) × 100 = 75%. Di bawah 80%, jadi <b>unacceptable</b>.</p></details>
+<details><summary>Klasifikasikan aturan: "Tanggal lulus tidak boleh sebelum tanggal masuk."</summary><p>Consistency rule: hubungan antar atribut bergantung pada nilai aktualnya. ("Kode pos harus diisi" = value presence; "Gender L atau P" = value domain membership.)</p></details>
+<details><summary>Mengapa profiling saja tidak cukup?</summary><p>Profiling hanya menemukan dan mengukur masalah (null, outlier, format, distribusi). Ia belum memperbaiki; perbaikan dilakukan lewat cleansing, idealnya di sumber atau proses, dan pencegahan di entri data.</p></details>
+<details><summary>Bagaimana control chart membantu menjaga kualitas data?</summary><p>Mengukur variasi proses dari waktu ke waktu terhadap garis tengah dengan UCL dan LCL. Pengukuran di luar batas pada proses stabil menandakan special cause yang harus diselidiki, lalu dicari akar masalahnya (Pareto, fishbone, Five Whys).</p></details>
+<details><summary>Sebutkan empat langkah pengelolaan isu data quality.</summary><p>Diagnosing issues (lineage, akar masalah) → formulating options for remediation → resolving issues bersama business owner → mencatat keputusan di sistem pelacakan insiden.</p></details>
+<details><summary>Mengapa patch manual darurat berbahaya?</summary><p>Dibuat terburu-buru sehingga bisa mengubah lebih banyak data dari yang dibutuhkan atau tidak diterapkan pada seluruh data historis yang terdampak, sehingga menimbulkan kesalahan baru. Lebih baik perbaiki akar masalah secara sistemik.</p></details>
+</section>
+
+<!-- =================== LINTAS PILAR =================== -->
+<section class="pillar" id="compare" style="--c:var(--accent)">
+<h2><small>Lintas pilar</small>Bagaimana keempatnya saling terkait</h2>
+<div class="scroll"><table>
+<tr><th>Pilar</th><th>Pertanyaan utama</th><th>Driver</th><th>Hal yang paling sering ditanya</th></tr>
+<tr><td style="color:var(--p1)">Storage &amp; Operations</td><td>Di mana data disimpan dan bagaimana tetap tersedia?</td><td>Business continuation</td><td>ACID/BASE/CAP, arsitektur, DBA, archiving vs purging, replikasi</td></tr>
+<tr><td style="color:var(--p2)">DII</td><td>Bagaimana data berpindah antar sistem?</td><td>Efisiensi, biaya, kompleksitas</td><td>ETL/ELT, interaction model, latency, CDC, coupling</td></tr>
+<tr><td style="color:var(--p3)">Security</td><td>Siapa boleh melihat/mengubah apa?</td><td>Risk reduction, growth</td><td>DAC/MAC/RBAC, Bell-LaPadula, grant/revoke, masking, SQL injection</td></tr>
+<tr><td style="color:var(--p4)">Quality</td><td>Apakah data cukup baik untuk tujuannya?</td><td>Nilai, risiko, efisiensi, reputasi</td><td>Dimensi, metrik, PDCA, SPC, RCA</td></tr>
+</table></div>
+<ul>
+<li>ETL (DII) harus memakai <b>data profiling</b> (Quality) di sumber dan menghormati <b>masking</b> (Security) bagi data uji.</li>
+<li><b>Metadata</b> adalah benang merah: klasifikasi keamanan, lineage integrasi, definisi dan hasil ukur kualitas, semuanya metadata.</li>
+<li><b>Governance</b> menetapkan peran steward dan kebijakan untuk keempatnya; metrik tiap pilar dilaporkan sebagai scorecard.</li>
+<li>Pilihan ACID vs BASE (Storage) memengaruhi seberapa kuat jaminan <b>consistency</b> yang dapat diharapkan dari dimensi data quality.</li>
+</ul>
+</section>
+
+<footer>Sumber: catatan kuliah IF5101 (DAMA-DMBOK 2nd Edition, 2017, Bab 6, DII, Security, Data Quality; Silberschatz untuk otorisasi SQL). Kembali ke <a href="UAS-Part1-NoSQL.html">Part 1 · NoSQL</a> atau <a href="#top">ke atas</a>.</footer>
+</main>
+
+<script>
+(function(){
+  var back=document.getElementById('back'), hub=document.querySelector('a.hub');
+  if(location.protocol==='file:') hub.setAttribute('href','UAS-Hub.md');
+  back.addEventListener('click',function(){
+    var same=false; try{ same=document.referrer && new URL(document.referrer).origin===location.origin; }catch(e){}
+    if(history.length>1 && (same||location.protocol==='file:')) history.back(); else location.href=hub.getAttribute('href');
+  });
+  var ds=[].slice.call(document.querySelectorAll('details'));
+  document.getElementById('openAll').onclick=function(){ds.forEach(function(d){d.open=true})};
+  document.getElementById('closeAll').onclick=function(){ds.forEach(function(d){d.open=false})};
+  /* sorot menu sesuai bagian yang terlihat */
+  var links=[].slice.call(document.querySelectorAll('#nav a[href^="#"]'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}
+    })},{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('section.pillar').forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

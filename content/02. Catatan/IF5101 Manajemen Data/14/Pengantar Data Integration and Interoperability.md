@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Integration and Interoperability (Pages 1-10)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 8
-
+>
 > > ### Definisi
 > >
 > > **Data Integration and Interoperability (DII)** mencakup proses **perpindahan dan konsolidasi data** di dalam dan antar data store, aplikasi, dan organisasi. DII memungkinkan fungsi dasar seperti **migrasi dan konversi** data, **berbagi data** antar aplikasi dan organisasi, serta **distribusi** data ke berbagai data store dan data center.

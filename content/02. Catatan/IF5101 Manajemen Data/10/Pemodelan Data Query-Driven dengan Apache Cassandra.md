@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Column Family Databases (Pages 57-66)
 > > - Apache Cassandra — https://cassandra.apache.org
-
+>
 > > ### Query-Driven Modeling
 > >
 > > Cassandra menyimpan data dalam tabel berisi baris dan kolom, diakses dengan **CQL**. Pemodelannya digerakkan oleh query: sebuah query idealnya mengakses **satu tabel saja**, sehingga semua entitas yang terlibat harus berada di tabel tersebut agar baca sangat cepat. Satu tabel dimodelkan untuk satu atau sekumpulan query.

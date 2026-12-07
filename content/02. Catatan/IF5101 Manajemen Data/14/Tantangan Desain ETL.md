@@ -20,7 +20,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Integration and Interoperability (Pages 15-20)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 8
-
+>
 > > ### Variasi Data
 > >
 > > Rentang nilai atau kualitas data operasional bisa **melampaui perkiraan** perancang, apalagi warehouse dirakit dari beragam sumber. Analisis desain harus memastikan **skalabilitas** sepanjang masa pakai, termasuk volume yang harus diproses sesuai SLA. **Data profiling** pada sumber mengungkap kondisi yang harus ditangani aturan transformasi.

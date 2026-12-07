@@ -21,7 +21,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > > - IF5101 — Data Security (Page 35)
 > > - IF5101 — Access Control in SQL (Pages 1-11)
 > > - Silberschatz, Korth, Sudarshan — *Database System Concepts*, 7th Edition
-
+>
 > > ### Bentuk Otorisasi
 > >
 > > | Atas data | Arti | Atas skema | Arti |

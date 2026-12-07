@@ -20,7 +20,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Column Family Databases (Pages 1-13)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 9
-
+>
 > > ### Lahirnya BigTable
 > >
 > > Pada tahun 2006 Google menerbitkan paper *BigTable: A Distributed Storage System for Structured Data* (Fay Chang dkk., OSDI'06). Paper ini memperkenalkan jenis database baru, yaitu **column family database**, yang dirancang untuk layanan berskala sangat besar seperti web indexing, Google Earth, dan Google Finance. BigTable kemudian menjadi model bagi database NoSQL berskala besar lain, misalnya **Cassandra**, **HBase**, dan **Accumulo**.

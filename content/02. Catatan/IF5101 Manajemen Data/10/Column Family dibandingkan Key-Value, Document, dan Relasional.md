@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Column Family Databases (Pages 14-21)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 9
-
+>
 > > ### vs Key-Value Database
 > >
 > > **Column family** analog dengan **namespace** pada key-value database: developer bebas menambahkan kolom dan nilai, sama seperti bebas menambahkan key dan value. Bedanya, nilai pada column family diindeks oleh **row identifier sekaligus column name** (dan time stamp), bukan oleh satu key saja.

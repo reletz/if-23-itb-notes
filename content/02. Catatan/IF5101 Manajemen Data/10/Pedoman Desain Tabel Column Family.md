@@ -20,7 +20,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Column Family Databases (Pages 35-46)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 10
-
+>
 > > ### Desain Dimulai dari Query
 > >
 > > Seperti NoSQL lain, perancangan berangkat dari query yang memberi informasi tentang **entitas, atribut, kriteria query, dan nilai turunan**. Jangan menganggap column family database sama dengan relasional. Ia diimplementasikan sebagai **sparse multidimensional map**, kolomnya dapat berbeda antarbaris dan ditambah secara dinamis, serta **join tidak dipakai** karena data didenormalisasi.

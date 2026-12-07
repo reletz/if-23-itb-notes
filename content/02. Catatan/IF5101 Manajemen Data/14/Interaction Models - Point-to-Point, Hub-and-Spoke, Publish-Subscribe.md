@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Data Integration and Interoperability (Pages 31-34)
 > > - DAMA-DMBOK 2nd Edition, 2017, Chapter 8
-
+>
 > > ### Interaction Model
 > >
 > > Cara **menghubungkan sistem** untuk memindahkan data: point-to-point, hub-and-spoke, dan publish-and-subscribe.

@@ -19,7 +19,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Choosing A Database For Your Application (Pages 1-8)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 15
-
+>
 > > ### Pilihan Utama
 > >
 > > - **Relasional**: PostgreSQL, MySQL, Microsoft SQL Server.

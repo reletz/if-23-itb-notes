@@ -20,7 +20,7 @@ _Back to_ [[IF5101 Manajemen Data]]
 > >
 > > - IF5101 — Column Family Databases (Pages 47-56)
 > > - Sullivan, D. — *NoSQL for Mere Mortals*, 2015, Chapter 10
-
+>
 > > ### Dua Jenis Indeks
 > >
 > > Indeks mempercepat pencarian, termasuk mencari baris yang memuat nilai kolom tertentu.
