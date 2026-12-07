@@ -67,11 +67,14 @@ _Back to_ [[index]]
 	- [[Keterbatasan Database Relasional dan Lahirnya NoSQL]]
 	- [[BASE dan CAP Theorem]]
 	- [[Jenis-jenis NoSQL Database]]
+- ## NoSQL Databases
+	_Key-value Database_
 	- [[Istilah Pemodelan dan Arsitektur Key-Value Database]]
 	- [[Desain Key, Partisi, Structured Value, dan Keterbatasan Key-Value]]
 	- [[Design Patterns Key-Value Database]]
 	- [[Studi Kasus Key-Value untuk Konfigurasi Aplikasi Mobile]]
-- ## Document Databases
+- ## NoSQL Databases
+	_Document Database_
 	- [[Konsep Document, JSON, XML, dan Perbedaannya dengan Key-Value]]
 	- [[Terminologi Document, Collection, Schema-less, dan Polymorphic Schema]]
 	- [[Operasi Dasar Document Database dengan MongoDB]]
@@ -80,7 +83,8 @@ _Back to_ [[index]]
 	- [[Mutable Documents dan Strategi Indexing]]
 	- [[Studi Kasus Manifest Pengiriman dan Prinsip Desain Collection]]
 	- [[Partitioning - Vertical, Sharding, dan Algoritma Partisi]]
-- ## Column Family Databases
+- ## NoSQL Databases
+	_Column-family Database_
 	- [[Google BigTable dan Fitur Inti Column Family Database]]
 	- [[Column Family dibandingkan Key-Value, Document, dan Relasional]]
 	- [[Komponen Dasar dan Arsitektur Column Family Database]]
@@ -88,14 +92,16 @@ _Back to_ [[index]]
 	- [[Pedoman Indexing pada Column Family Database]]
 	- [[Pemodelan Data Query-Driven dengan Apache Cassandra]]
 	- [[Kapan Memakai Column Family dan Studi Kasus Analisis Pelanggan]]
-- ## Graph Databases
+- ## NoSQL Databases
+	_Graph Database_
 	- [[Konsep Graph dan Pemodelan Jaringan]]
 	- [[Keunggulan Graph Database]]
 	- [[Elemen dan Operasi pada Graph]]
 	- [[Properti dan Tipe Graph]]
 	- [[Perancangan dan Querying Graph Database]]
 	- [[Tips Desain Graph Database dan Studi Kasus Optimasi Rute]]
-- ## Memilih Database
+- ## NoSQL Databases
+	_Choosing Databases_
 	- [[Perbandingan RDBMS dan NoSQL DBMS]]
 	- [[Kriteria Memilih Jenis Database NoSQL]]
 	- [[Polyglot Persistence dan NewSQL Databases]]
