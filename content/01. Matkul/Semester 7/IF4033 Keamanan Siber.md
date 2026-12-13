@@ -85,4 +85,37 @@ _Back to_ [[index]]
 	- [[Forensik Cloud-Native - Contain, Preserve, dan Timeline]]
 
 # UAS
-- ## Malware (Praktikum)
+- ## Threat Intelligence & Security by Design
+	- [[Threat Intelligence - Operational dan Tactical]]
+	- [[Security by Design dan Prinsip Desain Modern]]
+	- [[Trust Boundary dan Defense in Depth pada Campus App]]
+- ## Threat Modeling, ATT&CK & Risk
+	- [[Threat Modeling dengan DFD dan STRIDE per Elemen]]
+	- [[BOLA dan OWASP API Top 10 pada Mobile App]]
+	- [[MITRE ATT-CK, Taktik, dan Studi Volt Typhoon]]
+	- [[MITRE D3FEND, Kill Chain, dan Optimasi Kontrol]]
+	- [[Risk Assessment Praktis - Studi Kasus NusaGo]]
+- ## Resilience, BCP/DRP & Backup
+	- [[Cyber Resilience, BCP, DRP, dan Kasus GitLab]]
+	- [[Business Impact Analysis, RPO, RTO, dan MTD]]
+	- [[Strategi Backup, 3-2-1-1-0, dan Data Pribadi]]
+	- [[Ransomware, Backup, dan Dwell Time APT]]
+	- [[High Availability, Disaster Recovery, dan Testing DRP]]
+- ## APT & Kill Chain
+	- [[APT - Karakteristik dan Insiden di Indonesia]]
+	- [[Zero Day, Unknown Threat, dan Living off the Land]]
+	- [[Kill Chain APT pada UniNus dan PT Maju Energi]]
+- ## Supply Chain Security
+	- [[Serangan Software Supply Chain dan Risiko Dependensi]]
+	- [[SCA, SBOM, dan SLSA]]
+	- [[Supply Chain Non-Software dan Vendor Risk]]
+- ## Keamanan Sistem Berbasis AI
+	- [[Anatomi Sistem AI dan Lima Level Risiko]]
+	- [[Ancaman LLM - Prompt Injection hingga OWASP LLM Top 10]]
+	- [[Excessive Agency, Governance Agent, dan Kontrol AI]]
+- ## ISMS, Governance & ISO
+	- [[Governance, Assurance, dan Three Lines Model]]
+	- [[ISO 27001, Audit, dan Metrik Keamanan]]
+	- [[ISO 27002 2022 - Struktur, Atribut, dan Kontrol Relevan]]
+- ## Persiapan UAS
+	- [[Rangkuman UAS - Tips Ujian dan Cheat Sheet]]
