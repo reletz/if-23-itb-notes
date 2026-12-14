@@ -138,6 +138,18 @@ export const ContentIndex: QuartzEmitterPlugin<Partial<Options>> = (opts) => {
       }
 
       const fp = joinSegments("static", "contentIndex") as FullSlug
+      // note bodies are by far the largest part of the index and only search needs
+      // them, so they go into a separate file that is fetched on demand
+      const contentText = Object.fromEntries(
+        Array.from(linkIndex).map(([slug, content]) => [slug, content.content]),
+      )
+      yield write({
+        ctx,
+        content: JSON.stringify(contentText),
+        slug: joinSegments("static", "contentText") as FullSlug,
+        ext: ".json",
+      })
+
       const simplifiedIndex = Object.fromEntries(
         Array.from(linkIndex).map(([slug, content]) => {
           // remove description and from content index as nothing downstream
@@ -145,7 +157,8 @@ export const ContentIndex: QuartzEmitterPlugin<Partial<Options>> = (opts) => {
           // for the RSS feed
           delete content.description
           delete content.date
-          return [slug, content]
+          const { content: _text, richContent: _rich, ...details } = content
+          return [slug, details]
         }),
       )
 

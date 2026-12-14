@@ -190,6 +190,10 @@ async function setupSearch(searchElement: Element, currentSlug: FullSlug, data: 
   }
 
   function showSearch(searchTypeNew: SearchType) {
+    // build the index on first use, then re-run whatever was typed in the meantime
+    if (!indexPopulated) {
+      void fillDocument(data).then(() => searchBar.dispatchEvent(new Event("input")))
+    }
     searchType = searchTypeNew
     if (sidebar) sidebar.style.zIndex = "1"
     container.classList.add("active")
@@ -451,39 +455,47 @@ async function setupSearch(searchElement: Element, currentSlug: FullSlug, data: 
 
   document.addEventListener("keydown", shortcutHandler)
   window.addCleanup(() => document.removeEventListener("keydown", shortcutHandler))
-  searchButton.addEventListener("click", () => showSearch("basic"))
-  window.addCleanup(() => searchButton.removeEventListener("click", () => showSearch("basic")))
+  const openBasicSearch = () => showSearch("basic")
+  searchButton.addEventListener("click", openBasicSearch)
+  window.addCleanup(() => searchButton.removeEventListener("click", openBasicSearch))
   searchBar.addEventListener("input", onType)
   window.addCleanup(() => searchBar.removeEventListener("input", onType))
 
   registerEscapeHandler(container, hideSearch)
-  await fillDocument(data)
 }
 
 /**
- * Fills flexsearch document with data
- * @param index index to fill
+ * Fetches note bodies and fills the flexsearch document. Runs at most once, and
+ * only after search is first opened.
  * @param data data to fill index with
  */
 let indexPopulated = false
-async function fillDocument(data: ContentIndex) {
-  if (indexPopulated) return
-  let id = 0
-  const promises: Array<Promise<unknown>> = []
-  for (const [slug, fileData] of Object.entries<ContentDetails>(data)) {
-    promises.push(
-      index.addAsync(id++, {
-        id,
-        slug: slug as FullSlug,
-        title: fileData.title,
-        content: fileData.content,
-        tags: fileData.tags,
-      }),
-    )
-  }
+let indexFill: Promise<void> | undefined
+function fillDocument(data: ContentIndex): Promise<void> {
+  indexFill ??= (async () => {
+    const text: Record<string, string> = await fetchContentText()
+    let id = 0
+    const promises: Array<Promise<unknown>> = []
+    for (const [slug, fileData] of Object.entries<ContentDetails>(data)) {
+      fileData.content = text[slug] ?? ""
+      promises.push(
+        index.addAsync(id++, {
+          id,
+          slug: slug as FullSlug,
+          title: fileData.title,
+          content: fileData.content,
+          tags: fileData.tags,
+        }),
+      )
+    }
 
-  await Promise.all(promises)
-  indexPopulated = true
+    await Promise.all(promises)
+    indexPopulated = true
+  })().catch((err) => {
+    indexFill = undefined
+    throw err
+  })
+  return indexFill
 }
 
 document.addEventListener("nav", async (e: CustomEventMap["nav"]) => {

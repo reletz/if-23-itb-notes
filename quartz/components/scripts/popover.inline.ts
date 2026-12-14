@@ -14,6 +14,12 @@ async function mouseEnterHandler(
     return
   }
 
+  // only preview links the pointer rests on, not every link it crosses while scrolling
+  await new Promise((resolve) => setTimeout(resolve, 250))
+  if (activeAnchor !== link) {
+    return
+  }
+
   async function setPosition(popoverElement: HTMLElement) {
     const { x, y } = await computePosition(link, popoverElement, {
       strategy: "fixed",
@@ -58,7 +64,7 @@ async function mouseEnterHandler(
 
   if (!response) return
   const [contentType] = response.headers.get("Content-Type")!.split(";")
-  const [contentTypeCategory, typeInfo] = contentType.split("/")
+  const [contentTypeCategory] = contentType.split("/")
 
   const popoverElement = document.createElement("div")
   popoverElement.id = popoverId
@@ -77,16 +83,8 @@ async function mouseEnterHandler(
       popoverInner.appendChild(img)
       break
     case "application":
-      switch (typeInfo) {
-        case "pdf":
-          const pdf = document.createElement("iframe")
-          pdf.src = targetUrl.toString()
-          popoverInner.appendChild(pdf)
-          break
-        default:
-          break
-      }
-      break
+      // no preview: an embedded PDF viewer costs far more memory than it is worth
+      return
     default:
       const contents = await response.text()
       const html = p.parseFromString(contents, "text/html")
@@ -102,14 +100,13 @@ async function mouseEnterHandler(
       elts.forEach((elt) => popoverInner.appendChild(elt))
   }
 
-  if (!!document.getElementById(popoverId)) {
+  if (activeAnchor !== link || !!document.getElementById(popoverId)) {
     return
   }
 
+  // keep a single preview in the DOM so they do not pile up
+  document.querySelectorAll(".popover").forEach((el) => el.remove())
   document.body.appendChild(popoverElement)
-  if (activeAnchor !== this) {
-    return
-  }
 
   showPopover(popoverElement)
 }

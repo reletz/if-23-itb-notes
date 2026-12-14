@@ -150,16 +150,11 @@
   background-color: var(--background-primary);
   border: none;
   border-radius: 12px;
-  box-shadow: rgba(0, 0, 0, 0.08) 0px 8px 24px;
+  // no hover effect or wide shadow: a note is one huge callout, repainting it is costly
+  border: 1px solid var(--lightgray);
   padding: 0;
   margin: 2rem 0;
   overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.callout[data-callout="cornell"]:hover {
-  box-shadow: rgba(0, 0, 0, 0.12) 0px 12px 28px;
-  transform: translateY(-2px);
 }
 
 .callout[data-callout="cornell"] .callout-title {
@@ -317,8 +312,6 @@
   border-radius: 8px;
   margin-top: 1.5rem;
   padding: 0.7rem 1.2rem;
-  box-shadow: rgba(0, 0, 0, 0.05) 0px 5px 15px;
-  transition: all 0.2s ease;
 }
 
 .callout[data-callout="ad-libitum"] .callout-title {
@@ -353,12 +346,6 @@
   margin: 2rem 0;
   padding: 0;
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.callout[data-callout="question"]:hover {
-  transform: translateY(-2px);
-  box-shadow: rgba(0, 0, 0, 0.15) 0px 8px 20px;
 }
 
 .callout[data-callout="question"] .callout-title {

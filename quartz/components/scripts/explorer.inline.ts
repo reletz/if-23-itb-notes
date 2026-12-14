@@ -57,6 +57,8 @@ function toggleFolder(evt: MouseEvent) {
   const childFolderContainer = folderContainer.nextElementSibling as MaybeHTMLElement
   if (!childFolderContainer) return
 
+  pendingFolders.get(childFolderContainer)?.()
+  pendingFolders.delete(childFolderContainer)
   childFolderContainer.classList.toggle("open")
 
   // Collapse folder container
@@ -78,6 +80,9 @@ function toggleFolder(evt: MouseEvent) {
   const stringifiedFileTree = JSON.stringify(currentExplorerState)
   localStorage.setItem("fileTree", stringifiedFileTree)
 }
+
+// children of closed folders are only built the first time the folder is opened
+const pendingFolders = new WeakMap<Element, () => void>()
 
 function createFileNode(currentSlug: FullSlug, node: FileTrieNode): HTMLLIElement {
   const template = document.getElementById("template-file") as HTMLTemplateElement
@@ -140,11 +145,28 @@ function createFolderNode(
     folderOuter.classList.add("open")
   }
 
-  for (const child of node.children) {
-    const childNode = child.isFolder
-      ? createFolderNode(currentSlug, child, opts)
-      : createFileNode(currentSlug, child)
-    ul.appendChild(childNode)
+  const populate = () => {
+    for (const child of node.children) {
+      const childNode = child.isFolder
+        ? createFolderNode(currentSlug, child, opts)
+        : createFileNode(currentSlug, child)
+      ul.appendChild(childNode)
+    }
+  }
+
+  if (folderOuter.classList.contains("open")) {
+    populate()
+  } else {
+    pendingFolders.set(folderOuter, () => {
+      populate()
+      // these did not exist when setupExplorer attached its listeners
+      const selector =
+        opts.folderClickBehavior === "collapse" ? ".folder-button, .folder-icon" : ".folder-icon"
+      for (const el of ul.querySelectorAll<HTMLElement>(selector)) {
+        el.addEventListener("click", toggleFolder)
+        window.addCleanup(() => el.removeEventListener("click", toggleFolder))
+      }
+    })
   }
 
   return li
