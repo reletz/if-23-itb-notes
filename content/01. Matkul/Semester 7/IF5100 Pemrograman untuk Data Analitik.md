@@ -100,3 +100,6 @@ _Back to_ [[index]]
 	- [[Studi Kasus KNN - Marathon dan Titanic]]
 	- [[Logistic Regression untuk Klasifikasi]]
 	- [[ROC Curve dan AUC]]
+- ## Clustering
+	- [[Konsep Clustering dan Hierarchical Clustering]]
+	- [[K-means dan Algoritma Clustering di Scikit-Learn]]
