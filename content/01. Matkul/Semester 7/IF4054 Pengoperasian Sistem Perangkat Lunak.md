@@ -64,3 +64,50 @@ _Back to_ [[index]]
 	- [[Shift-Left Data Testing and Data Contracts]]
 	- [[Security vs Privacy and PII Handling]]
 	- [[Presidio, Great Expectations, dbt and Pipeline Orchestration]]
+
+# UAS
+
+- ## Pipelines dan Orchestration
+	- [[Workflow Orchestration and the DAG Model]]
+	- [[Anatomy of a Workflow and Orchestrator Components]]
+	- [[Idempotency, Retries and Alerting in Pipelines]]
+	- [[Backfill Strategies and Pitfalls]]
+	- [[Pipeline Lineage, Observability and Orchestrator Security]]
+	- [[Pipeline Orchestration Best Practices and Anti-Patterns]]
+
+- ## Feature Stores dan Data Versioning
+	- [[Training-Serving Skew, Feature Reuse and Data Leakage]]
+	- [[Feature Store Concepts - Online and Offline Store]]
+	- [[Feature Registry and Feature Pipelines]]
+	- [[Feast in Practice]]
+	- [[Data Versioning with DVC]]
+	- [[Data Provenance, Lineage and the Static CSV Case]]
+
+- ## MLOps Core
+	- [[MLOps Core - Gaps, Lifecycle and Maturity]]
+	- [[Reproducible Training Pipelines and Data Contracts]]
+	- [[Experiment Tracking and Hyperparameter Optimisation]]
+	- [[Model Validation Gates and Artifact Lineage]]
+	- [[Continuous Training, Drift and the MLOps Stack]]
+	- [[MLOps Best Practices and Anti-Patterns]]
+
+- ## ML in Production
+	- [[Model Serving Patterns, Latency Budgets and BentoML]]
+	- [[Model Monitoring and Drift Detection]]
+	- [[Inference API Attack Surface - Extraction and Evasion]]
+	- [[Artifact Integrity, Feedback Loops and Defence in Depth]]
+
+- ## SRE Foundations dan Observability
+	- [[SLI, SLO and SLA - Reliability as a Number]]
+	- [[Error Budgets, Composite Reliability and Budget Policy]]
+	- [[Burn Rate Alerting and Alert Quality]]
+	- [[Observability Signals, Prometheus and SLO Dashboards]]
+	- [[Telemetry Security and the Exam Season Case Study]]
+	- [[Observability Trends - OpenTelemetry, Model and Agent SLOs]]
+
+- ## Incident Response dan Chaos Engineering
+	- [[Incident Response and Incident Command]]
+	- [[Troubleshooting and Blameless Post-Mortems]]
+	- [[Chaos Engineering Principles and Experiments]]
+	- [[Security Chaos and the SCAP Stale Feed Case]]
+	- [[SRE Across XOps and SRE Anti-Patterns]]
